@@ -161,6 +161,12 @@ export class AdminApprovalQueue implements OnInit {
         this.authService.getManagerApplications(page, APPLICATIONS_PAGE_SIZE, ApplicationStatus.Pending),
       );
       if (response.data) {
+        const lastPage = Math.max(1, response.data.totalPages);
+        if (page > lastPage) {
+          // The last item on the last page was just handled: step back instead of showing an empty queue.
+          await this.loadApplications(lastPage, keepError);
+          return;
+        }
         this.applications.set(response.data.items);
         this.applicationsPage.set(response.data.page);
         this.applicationsTotalPages.set(response.data.totalPages);
