@@ -22,8 +22,8 @@ import { formatPlate, parseReturnTo, vehicleDetail, vehicleName } from './vehicl
 import { LoadRetry } from '../../shared/components/load-retry/load-retry';
 
 const SESSION_EXPIRED_MESSAGE = 'Your session has expired. Please log in again.';
-const DEFAULT_BOOKING_WARNING =
-  'This vehicle has an upcoming booking. Deleting it will cancel that booking.';
+const ACTIVE_BOOKING_REFUSAL =
+  'This vehicle has an active booking. Finish or cancel the booking before deleting the vehicle.';
 
 @Component({
   selector: 'app-driver-my-vehicles',
@@ -58,7 +58,7 @@ export class DriverMyVehicles implements OnInit {
 
   protected readonly deleteTarget = signal<VehicleResponse | null>(null);
   protected readonly deleteOpener = signal<HTMLElement | null>(null);
-  protected readonly deleteWarning = signal<string | null>(null);
+  protected readonly deleteRefusal = signal<string | null>(null);
   protected readonly deleteBusy = signal(false);
   protected readonly deleteError = signal<string | null>(null);
 
@@ -94,19 +94,17 @@ export class DriverMyVehicles implements OnInit {
     this.resetDeleteState();
   }
 
-  /** First click deletes plainly; after a 409 the dialog is in warning mode and this forces it. */
   protected async confirmDelete(): Promise<void> {
     const target = this.deleteTarget();
     if (!target || this.deleteBusy()) {
       return;
     }
-    const confirm = this.deleteWarning() !== null;
 
     this.deleteBusy.set(true);
     this.deleteError.set(null);
 
     try {
-      await firstValueFrom(this.vehicleService.deleteVehicle(target.vehicleId, confirm));
+      await firstValueFrom(this.vehicleService.deleteVehicle(target.vehicleId));
       this.removeDeleted(target);
     } catch (err) {
       if (this.deleteTarget()?.vehicleId !== target.vehicleId) {
@@ -114,8 +112,11 @@ export class DriverMyVehicles implements OnInit {
       }
       if (err instanceof HttpErrorResponse && err.status === 404) {
         this.removeDeleted(target);
-      } else if (err instanceof HttpErrorResponse && err.status === 409 && !confirm) {
-        this.deleteWarning.set(backendMessage(err) ?? DEFAULT_BOOKING_WARNING);
+      } else if (err instanceof HttpErrorResponse && err.status === 409) {
+        this.deleteRefusal.set(backendMessage(err) ?? ACTIVE_BOOKING_REFUSAL);
+      } else if (err instanceof HttpErrorResponse && err.status === 503 && backendMessage(err)) {
+        // The backend could not check the bookings and says so; Delete can be pressed again.
+        this.deleteError.set(backendMessage(err));
       } else if (isRateLimited(err)) {
         // The toast explains; the dialog stays open and its buttons work again.
       } else if (this.handleUnauthorized(err)) {
@@ -141,7 +142,7 @@ export class DriverMyVehicles implements OnInit {
   }
 
   private resetDeleteState(): void {
-    this.deleteWarning.set(null);
+    this.deleteRefusal.set(null);
     this.deleteError.set(null);
     this.deleteBusy.set(false);
   }

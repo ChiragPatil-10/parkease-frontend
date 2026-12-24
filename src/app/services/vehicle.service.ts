@@ -13,9 +13,9 @@ export class VehicleService {
     return this.api.get<VehicleResponse[]>(VEHICLE_API.my);
   }
 
-  /** Only the owning driver may read it (401 otherwise). */
+  /** Only the owning driver may read it (403 otherwise). */
   getVehicleById(vehicleId: string): Observable<ApiResponse<VehicleResponse>> {
-    return this.api.get<VehicleResponse>(VEHICLE_API.one(vehicleId));
+    return this.api.get<VehicleResponse>(VEHICLE_API.byId(vehicleId));
   }
 
   createVehicle(request: CreateVehicleRequest): Observable<ApiResponse<VehicleResponse>> {
@@ -25,8 +25,8 @@ export class VehicleService {
     });
   }
 
-  /** `confirm: false` returns 409 when the vehicle has an upcoming booking; `true` forces the delete. */
-  deleteVehicle(vehicleId: string, confirm: boolean): Observable<ApiResponse<null>> {
-    return this.api.delete<null>(VEHICLE_API.byId(vehicleId, confirm));
+  /** Refused with 409 while the vehicle has an active booking, and with 503 when that can't be checked. */
+  deleteVehicle(vehicleId: string): Observable<ApiResponse<null>> {
+    return this.api.delete<null>(VEHICLE_API.byId(vehicleId));
   }
 }
