@@ -444,7 +444,7 @@ describe('DriverLotDetail', () => {
       for (let i = 0; i < 6; i++) {
         await click(el, el.querySelector<HTMLButtonElement>('[aria-label="Decrease hours"]')!);
       }
-      expect(text()).toContain('Estimated total (1 hrs)');
+      expect(text()).toContain('Estimated total (1 hr)');
       expect(text()).toContain('₹40');
       expect(el.querySelector<HTMLButtonElement>('[aria-label="Decrease hours"]')!.disabled).toBe(true);
     });

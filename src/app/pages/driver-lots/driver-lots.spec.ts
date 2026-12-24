@@ -405,6 +405,10 @@ describe('DriverLots', () => {
       fixture.detectChanges();
 
       const el = fixture.nativeElement as HTMLElement;
+      expect(el.textContent).toContain('2 LOTS IN BENGALURU');
+      c.cityLotsCount.set(1);
+      fixture.detectChanges();
+      expect(el.textContent).toContain('1 LOT IN BENGALURU');
       const cards = Array.from(el.querySelectorAll('[data-city-lot]'));
       expect(cards).toHaveLength(2);
       expect(cards[0].querySelector('[data-closed]')).toBeNull();

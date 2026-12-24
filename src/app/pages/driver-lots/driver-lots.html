@@ -182,7 +182,7 @@
         <p class="mt-6 text-sm text-muted">Search a city to see lots</p>
       } @else {
         <p class="mt-6 text-xs font-semibold tracking-wide text-muted">
-          {{ cityLotsCount() }} LOTS IN {{ searchedCity()!.toUpperCase() }}
+          {{ cityLotsCount() }} {{ cityLotsCount() === 1 ? 'LOT' : 'LOTS' }} IN {{ searchedCity()!.toUpperCase() }}
         </p>
 
         @if (cityLots().length === 0) {

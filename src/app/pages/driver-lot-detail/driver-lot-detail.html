@@ -240,7 +240,7 @@
         </dl>
 
         <div class="mt-4 flex items-center justify-between border-t border-border pt-4">
-          <span class="text-base text-ink">Estimated total ({{ hours() }} hrs)</span>
+          <span class="text-base text-ink">Estimated total ({{ hours() }} {{ hours() === 1 ? 'hr' : 'hrs' }})</span>
           <span class="text-2xl font-bold text-ink">
             @if (estimatedTotal() !== null) {
               ₹{{ estimatedTotal() }}
