@@ -352,9 +352,9 @@ describe('ManagerSpots', () => {
   });
 
   it('opens the lot named by ?lotId= in the URL', async () => {
-    TestBed.overrideProvider(ActivatedRoute, {
-      useValue: { snapshot: { queryParamMap: convertToParamMap({ lotId: LOT_2.lotId }) } },
-    });
+    vi.spyOn(TestBed.inject(ActivatedRoute).snapshot, 'queryParamMap', 'get').mockReturnValue(
+      convertToParamMap({ lotId: LOT_2.lotId }),
+    );
     const { fixture, component } = createFixture();
     fixture.detectChanges();
     httpMock.expectOne(LOTS_URL).flush({ success: true, message: null, data: [LOT_1, LOT_2], errors: null });
