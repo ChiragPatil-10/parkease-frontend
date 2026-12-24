@@ -144,6 +144,28 @@ describe('ManagerLots', () => {
     expect(actions.classList).not.toContain('shrink-0');
   });
 
+  it('shows the real spot count, and says so when a lot has no spots yet', async () => {
+    const { fixture } = createFixture();
+    fixture.detectChanges();
+    httpMock.expectOne(LOTS_URL).flush({
+      success: true,
+      message: null,
+      data: [
+        OPEN_LOT,
+        { ...OPEN_LOT, lotId: 'lot-one', totalSpots: 1 },
+        { ...OPEN_LOT, lotId: 'lot-empty', totalSpots: 0 },
+      ],
+      errors: null,
+    });
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    const cards = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('article'));
+    expect(cards[0].textContent).toContain('· 40 spots ·');
+    expect(cards[1].textContent).toContain('· 1 spot ·');
+    expect(cards[2].textContent).toContain('· No spots added yet ·');
+  });
+
   it('makes exactly one lots request on load', async () => {
     const { fixture } = createFixture();
     fixture.detectChanges();

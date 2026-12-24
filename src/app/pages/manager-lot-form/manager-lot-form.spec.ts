@@ -78,7 +78,6 @@ describe('ManagerLotForm', () => {
     component.lotForm.name().value.set('Central Mall Parking');
     component.lotForm.address().value.set('123 MG Road, Bangalore, India');
     component.lotForm.city().value.set('Bangalore');
-    component.lotForm.totalSpots().value.set(50);
     component.lotForm.minPricePerHour().value.set(20);
     component.lotForm.maxPricePerHour().value.set(80);
     component.lotForm.openTime().value.set('06:00');
@@ -109,7 +108,6 @@ describe('ManagerLotForm', () => {
     expect(component.heading).toBe('Edit lot');
     expect(component.loading()).toBe(false);
     expect(component.lotForm.name().value()).toBe('Whitefield Central Lot');
-    expect(component.lotForm.totalSpots().value()).toBe(40);
     expect(component.lotForm.openTime().value()).toBe('06:00');
     expect(component.lotForm.closeTime().value()).toBe('23:00');
   });
@@ -165,16 +163,29 @@ describe('ManagerLotForm', () => {
     });
   });
 
-  it('redirects to the dashboard with a message when the manager does not own the lot (401)', async () => {
+  it('redirects to the dashboard with a message when the manager does not own the lot (403)', async () => {
     const { component } = createFixture({ id: LOT_ID });
 
     const req = httpMock.expectOne(BY_ID_URL);
-    req.flush(null, { status: 401, statusText: 'Unauthorized' });
+    req.flush(null, { status: 403, statusText: 'Forbidden' });
     await Promise.resolve();
 
     expect(router.navigate).toHaveBeenCalledWith(['/manager/lots'], {
       state: { errorMessage: "You don't have permission to edit this lot." },
     });
+    expect(router.navigateByUrl).not.toHaveBeenCalledWith('/login');
+  });
+
+  it('goes to /login when the session has expired while loading the lot (401)', async () => {
+    localStorage.setItem('parkease.session', 'stale');
+    createFixture({ id: LOT_ID });
+
+    httpMock.expectOne(BY_ID_URL).flush(null, { status: 401, statusText: 'Unauthorized' });
+    await Promise.resolve();
+
+    expect(localStorage.getItem('parkease.session')).toBeNull();
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/login');
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('flags max price lower than min price with the inline message', () => {
@@ -189,12 +200,37 @@ describe('ManagerLotForm', () => {
     );
   });
 
-  it('rejects a total spots of 0 or less', () => {
+  it('does not ask for a number of spots and says where the count comes from', () => {
+    const { fixture } = createFixture();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('#totalSpots')).toBeNull();
+    expect(el.textContent).toContain('counted from the spots you add');
+  });
+
+  it('refuses a free lot: the min price must be greater than 0', () => {
     const { component } = createFixture();
 
-    component.lotForm.totalSpots().value.set(0);
+    component.lotForm.minPricePerHour().value.set(0);
+    expect(component.lotForm.minPricePerHour().errors()[0]?.message).toBe(
+      'Min price per hour must be greater than 0.',
+    );
 
-    expect(component.lotForm.totalSpots().valid()).toBe(false);
+    component.lotForm.minPricePerHour().value.set(20);
+    expect(component.lotForm.minPricePerHour().valid()).toBe(true);
+  });
+
+  it('refuses equal opening and closing times but accepts hours past midnight', () => {
+    const { component } = createFixture();
+
+    component.lotForm.openTime().value.set('18:00');
+    component.lotForm.closeTime().value.set('18:00');
+    expect(component.lotForm.closeTime().errors()[0]?.message).toBe(
+      'Closing time must differ from opening time. For a lot that never closes, use 00:00 to 23:59.',
+    );
+
+    component.lotForm.closeTime().value.set('02:00');
+    expect(component.lotForm.closeTime().valid()).toBe(true);
   });
 
   it('creates a lot without sending latitude/longitude and navigates back on success', async () => {
@@ -209,7 +245,6 @@ describe('ManagerLotForm', () => {
       name: 'Central Mall Parking',
       address: '123 MG Road, Bangalore, India',
       city: 'Bangalore',
-      totalSpots: 50,
       minPricePerHour: 20,
       maxPricePerHour: 80,
       openTime: '06:00:00',
@@ -241,7 +276,6 @@ describe('ManagerLotForm', () => {
       name: 'Whitefield Central Lot',
       address: '2nd Cross, ITPL Main Rd',
       city: 'Bengaluru',
-      totalSpots: 40,
       minPricePerHour: 30,
       maxPricePerHour: 60,
       openTime: '06:00:00',

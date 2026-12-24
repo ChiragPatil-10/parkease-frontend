@@ -45,7 +45,7 @@
                 } @else if (state === 'rejected') {
                   {{ lot.address }} · Not approved
                 } @else {
-                  {{ lot.address }} · {{ lot.totalSpots }} spots · ₹{{ lot.minPricePerHour }}–₹{{ lot.maxPricePerHour }}/hr
+                  {{ lot.address }} · {{ spotsText(lot.totalSpots) }} · ₹{{ lot.minPricePerHour }}&ndash;₹{{ lot.maxPricePerHour }}/hr
                 }
               </p>
               @if (feedbackFor(lot); as feedback) {
