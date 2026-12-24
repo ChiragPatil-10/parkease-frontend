@@ -22,7 +22,7 @@ import { DialogBehavior } from '../dialog-behavior.directive';
       >
         <div
           aria-hidden="true"
-          class="flex size-11 items-center justify-center rounded-full bg-red-50 text-lg font-semibold text-red-600"
+          class="flex size-11 items-center justify-center rounded-full bg-red-50 text-lg font-semibold text-red-700"
         >
           !
         </div>
@@ -45,7 +45,7 @@ import { DialogBehavior } from '../dialog-behavior.directive';
           @if (error(); as error) {
             <p
               role="alert"
-              class="mt-4 rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-600"
+              class="mt-4 rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700"
             >
               {{ error }}
             </p>

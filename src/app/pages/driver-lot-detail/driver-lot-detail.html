@@ -126,7 +126,7 @@
                 [attr.aria-pressed]="blockedReason(spot) === null ? spot.spotId === selectedSpot()?.spotId : null"
                 [attr.aria-label]="spotAriaLabel(spot)"
                 [attr.title]="blockedReason(spot)"
-                class="h-20 rounded-lg border-2 font-mono text-sm font-semibold text-white disabled:cursor-not-allowed"
+                class="h-20 rounded-lg border-2 font-mono text-sm font-semibold text-ink disabled:cursor-not-allowed"
                 [class]="statusClass[spot.status]"
                 [class.opacity-50]="spot.status === 'Available' && blockedReason(spot) !== null"
                 [class.border-ink]="spot.spotId === selectedSpot()?.spotId"

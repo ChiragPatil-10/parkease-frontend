@@ -150,7 +150,7 @@ describe('ManagerBulkCreateSpots', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(component.lotLoading()).toBe(false);
     expect(component.lotLoadError()).toBeNull();
-    expect(el.querySelector('.text-red-600')).toBeNull();
+    expect(el.querySelector('.text-red-700')).toBeNull();
     expect(el.textContent).not.toContain('Slow down');
     expect(el.querySelector('[data-rate-limited]')?.textContent).toContain(
       "Couldn't load this right now.",

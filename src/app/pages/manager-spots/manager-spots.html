@@ -5,7 +5,7 @@
     <p class="text-xs font-semibold tracking-wide text-muted">SPOT GRID</p>
 
     @if (error(); as message) {
-      <div class="mt-4 rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-600">
+      <div class="mt-4 rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700">
         {{ message }}
       </div>
     }
@@ -148,7 +148,7 @@
         <div data-spot-grid class="mt-6 grid grid-cols-4 gap-3 sm:grid-cols-8">
           @for (spot of filteredSpots(); track spot.spotId) {
             <div
-              class="flex h-24 items-center justify-center rounded-xl text-sm font-semibold text-white"
+              class="flex h-24 items-center justify-center rounded-xl text-sm font-semibold text-ink"
               [class]="statusMeta[spot.status].cardClass"
             >
               {{ spot.spotNumber }}

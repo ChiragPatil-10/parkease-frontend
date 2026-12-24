@@ -28,7 +28,7 @@
       @if (serverError(); as error) {
         <p
           role="alert"
-          class="mt-4 rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-600"
+          class="mt-4 rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700"
         >
           {{ error }}
         </p>
@@ -56,7 +56,7 @@
           id="plate-help"
           class="mt-1.5 text-xs"
           [class.text-muted]="!plateError()"
-          [class.text-red-600]="!!plateError()"
+          [class.text-red-700]="!!plateError()"
         >
           @if (plateError(); as error) {
             {{ error }}
