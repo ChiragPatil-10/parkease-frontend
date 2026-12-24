@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { VerifyPaymentRequest } from '../models/payment.model';
+import { AuthService } from './auth.service';
 import { PaymentService } from './payment.service';
 import { RazorpayLoader } from './razorpay-loader.service';
 
@@ -31,6 +32,7 @@ function isRetryableVerifyError(err: unknown): boolean {
 export class PaymentCheckoutService {
   private readonly razorpay = inject(RazorpayLoader);
   private readonly paymentService = inject(PaymentService);
+  private readonly authService = inject(AuthService);
 
   /** The key from the API wins; the environment value is the fallback. May be empty. */
   resolveKey(apiKeyId: string | null | undefined): string {
@@ -48,7 +50,7 @@ export class PaymentCheckoutService {
       order_id: params.orderId,
       name: 'ParkEase',
       notes: { bookingId: params.bookingId },
-      prefill: {},
+      prefill: this.contactDetails(),
       // The signature is checked by the backend; navigation waits for that to succeed.
       handler: (response) => {
         completed = true;
@@ -73,6 +75,16 @@ export class PaymentCheckoutService {
       }
     });
     checkout.open();
+  }
+
+  /** Saves the driver typing: Razorpay asks for these anyway. Only what the profile holds is sent. */
+  private contactDetails(): Record<string, string> {
+    const user = this.authService.getCurrentUser();
+    return {
+      ...(user?.fullName ? { name: user.fullName } : {}),
+      ...(user?.email ? { email: user.email } : {}),
+      ...(user?.phone ? { contact: user.phone } : {}),
+    };
   }
 
   /**

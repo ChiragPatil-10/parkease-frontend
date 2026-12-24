@@ -13,6 +13,8 @@ import {
 } from './booking-review-format';
 import { formatStartTime } from '../driver-lot-detail/driver-lot-detail';
 import { ApiService } from '../../services/api.service';
+import { AuthService } from '../../services/auth.service';
+import { UserRole } from '../../models/auth/user-role.enum';
 import {
   RazorpayCheckoutOptions,
   RazorpayLoader,
@@ -581,6 +583,43 @@ describe('DriverBookingReview', () => {
         prefill: {},
       });
       expect(checkout.open).toHaveBeenCalledTimes(1);
+    });
+
+    it('fills in the name, email and phone from the profile and says so on the page', async () => {
+      await create();
+      vi.spyOn(TestBed.inject(AuthService), 'getCurrentUser').mockReturnValue({
+        userId: 'u-1',
+        fullName: 'Test Driver',
+        email: 'driver@example.test',
+        role: UserRole.Driver,
+        profilePicUrl: null,
+        phone: '9000000000',
+      });
+      expect(el.querySelector('[data-prefill-note]')?.textContent).toContain('shared with Razorpay');
+
+      await clickPay();
+      expect(FakeCheckout.instances[0].options.prefill).toEqual({
+        name: 'Test Driver',
+        email: 'driver@example.test',
+        contact: '9000000000',
+      });
+    });
+
+    it('leaves out a phone number the profile does not have', async () => {
+      await create();
+      vi.spyOn(TestBed.inject(AuthService), 'getCurrentUser').mockReturnValue({
+        userId: 'u-1',
+        fullName: 'Test Driver',
+        email: 'driver@example.test',
+        role: UserRole.Driver,
+        profilePicUrl: null,
+      });
+
+      await clickPay();
+      expect(FakeCheckout.instances[0].options.prefill).toEqual({
+        name: 'Test Driver',
+        email: 'driver@example.test',
+      });
     });
 
     it('keeps polling through a 429 with no banner, then opens Razorpay', async () => {
