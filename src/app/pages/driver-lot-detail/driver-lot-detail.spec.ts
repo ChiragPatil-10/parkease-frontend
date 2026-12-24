@@ -268,6 +268,8 @@ describe('DriverLotDetail', () => {
       expect(select.value).toBe('v-car');
       expect(select.options[0].textContent).toContain('KA 05 MJ 4471');
       expect(el.querySelector('label[for="vehicleChoice"]')).toBeTruthy();
+      // Lets a long vehicle name shrink instead of pushing the select out of the card.
+      expect(select.closest('dd')!.classList).toContain('min-w-0');
     });
 
     it('passes the chosen vehicle to the booking page', async () => {

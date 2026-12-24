@@ -131,6 +131,19 @@ describe('ManagerLots', () => {
     expect(component.error()).toBeNull();
   });
 
+  it('lets the lot actions wrap inside the card on phones', async () => {
+    const { fixture } = createFixture();
+    fixture.detectChanges();
+    httpMock.expectOne(LOTS_URL).flush({ success: true, message: null, data: [OPEN_LOT], errors: null });
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    const actions = (fixture.nativeElement as HTMLElement).querySelector('[data-state-pill]')!.parentElement!;
+    expect(actions.classList).toContain('flex-wrap');
+    expect(actions.classList).toContain('sm:shrink-0');
+    expect(actions.classList).not.toContain('shrink-0');
+  });
+
   it('makes exactly one lots request on load', async () => {
     const { fixture } = createFixture();
     fixture.detectChanges();

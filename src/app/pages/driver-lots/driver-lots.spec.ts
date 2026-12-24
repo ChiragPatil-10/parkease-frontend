@@ -393,6 +393,23 @@ describe('DriverLots', () => {
       expect(text).toContain('4 available');
     });
 
+    it('shows one lot per row on phones and stacks the location banner', async () => {
+      const { fixture, c } = await startDenied();
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('[data-location-banner]')!.classList).toContain('max-sm:flex-col');
+
+      c.cityInput.set('Bengaluru');
+      const done = c.search();
+      httpMock.expectOne((r) => r.url === SEARCH_URL).flush(paged([CITY_LOT]));
+      await done;
+      fixture.detectChanges();
+
+      const grid = el.querySelector('[data-city-lot]')!.parentElement!;
+      expect(grid.classList).toContain('grid-cols-1');
+      expect(grid.classList).toContain('lg:grid-cols-3');
+    });
+
     it('labels closed lots as Closed, keeps them in the list and leaves open ones unlabelled', async () => {
       const { fixture, c } = await startDenied();
       c.cityInput.set('Bengaluru');
