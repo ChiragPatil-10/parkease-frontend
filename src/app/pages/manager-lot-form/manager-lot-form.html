@@ -16,6 +16,7 @@
         }
         <p class="mt-1 text-sm text-muted">
           We'll geocode the address automatically - no need to enter coordinates.
+          The number of spots is counted from the spots you add to the lot.
         </p>
 
         <form [formRoot]="lotForm" class="mt-6">
@@ -55,42 +56,22 @@
             }
           </div>
 
-          <div class="mt-5 grid grid-cols-2 gap-4">
-            <div>
-              <label for="city" class="block text-xs font-semibold tracking-wide text-muted"
-                >CITY</label
-              >
-              <input
-                id="city"
-                type="text"
-                placeholder="e.g. Bengaluru"
-                [formField]="lotForm.city"
-                class="mt-2 w-full rounded-lg border border-control px-3 py-2.5 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
-              />
-              @if (lotForm.city().touched() && lotForm.city().invalid()) {
-                <p class="mt-1 text-xs text-red-600">
-                  {{ lotForm.city().errors()[0]?.message ?? 'City is required.' }}
-                </p>
-              }
-            </div>
-            <div>
-              <label for="totalSpots" class="block text-xs font-semibold tracking-wide text-muted"
-                >TOTAL SPOTS</label
-              >
-              <input
-                id="totalSpots"
-                type="number"
-                step="1"
-                placeholder="e.g. 40"
-                [formField]="lotForm.totalSpots"
-                class="mt-2 w-full rounded-lg border border-control px-3 py-2.5 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
-              />
-              @if (lotForm.totalSpots().touched() && lotForm.totalSpots().invalid()) {
-                <p class="mt-1 text-xs text-red-600">
-                  {{ lotForm.totalSpots().errors()[0]?.message ?? 'Total spots must be greater than 0.' }}
-                </p>
-              }
-            </div>
+          <div class="mt-5">
+            <label for="city" class="block text-xs font-semibold tracking-wide text-muted"
+              >CITY</label
+            >
+            <input
+              id="city"
+              type="text"
+              placeholder="e.g. Bengaluru"
+              [formField]="lotForm.city"
+              class="mt-2 w-full rounded-lg border border-control px-3 py-2.5 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
+            />
+            @if (lotForm.city().touched() && lotForm.city().invalid()) {
+              <p class="mt-1 text-xs text-red-600">
+                {{ lotForm.city().errors()[0]?.message ?? 'City is required.' }}
+              </p>
+            }
           </div>
 
           <div class="mt-5 grid grid-cols-2 gap-4">
@@ -180,6 +161,10 @@
               }
             </div>
           </div>
+
+          <p class="mt-2 text-xs text-muted" data-hours-hint>
+            Open past midnight? Enter a closing time earlier than the opening time.
+          </p>
 
           <div class="mt-5">
             <label for="description" class="block text-xs font-semibold tracking-wide text-muted"

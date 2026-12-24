@@ -164,6 +164,11 @@ export class ManagerLots implements OnInit {
     }
   }
 
+  protected spotsText(count: number): string {
+    if (count === 0) return 'No spots added yet';
+    return count === 1 ? '1 spot' : `${count} spots`;
+  }
+
   private handleToggleError(err: unknown): void {
     if (err instanceof HttpErrorResponse) {
       if (err.status === 429) {

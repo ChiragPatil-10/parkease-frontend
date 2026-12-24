@@ -8,6 +8,7 @@ export interface LotResponse {
   city: string;
   latitude: number;
   longitude: number;
+  /** Real count of the lot's active spots, kept by the backend; 0 until spots are added. */
   totalSpots: number;
   availableSpots: number;
   minPricePerHour: number;
@@ -52,7 +53,6 @@ export interface LotRequest {
   name: string;
   address: string;
   city: string;
-  totalSpots: number;
   minPricePerHour: number;
   maxPricePerHour: number;
   openTime: string;

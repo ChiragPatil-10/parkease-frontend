@@ -31,7 +31,6 @@ interface LotFormModel {
   name: string;
   address: string;
   city: string;
-  totalSpots: number | null;
   minPricePerHour: number | null;
   maxPricePerHour: number | null;
   openTime: string;
@@ -43,7 +42,6 @@ const EMPTY_LOT: LotFormModel = {
   name: '',
   address: '',
   city: '',
-  totalSpots: null,
   minPricePerHour: null,
   maxPricePerHour: null,
   openTime: '',
@@ -60,7 +58,6 @@ const SERVER_FIELD_KEYS: Record<string, keyof LotFormModel> = {
   name: 'name',
   address: 'address',
   city: 'city',
-  totalspots: 'totalSpots',
   minpriceperhour: 'minPricePerHour',
   maxpriceperhour: 'maxPricePerHour',
   opentime: 'openTime',
@@ -104,11 +101,8 @@ export class ManagerLotForm implements OnInit {
 
       required(path.city, { message: 'City is required.' });
 
-      required(path.totalSpots, { message: 'Total spots is required.' });
-      min(path.totalSpots, 1, { message: 'Total spots must be greater than 0.' });
-
       required(path.minPricePerHour, { message: 'Min price per hour is required.' });
-      min(path.minPricePerHour, 0, { message: 'Min price per hour cannot be negative.' });
+      min(path.minPricePerHour, 0.01, { message: 'Min price per hour must be greater than 0.' });
 
       required(path.maxPricePerHour, { message: 'Max price per hour is required.' });
       validate(path.maxPricePerHour, (ctx) => {
@@ -125,6 +119,17 @@ export class ManagerLotForm implements OnInit {
 
       required(path.openTime, { message: 'Open time is required.' });
       required(path.closeTime, { message: 'Close time is required.' });
+      validate(path.closeTime, (ctx) => {
+        const closeTime = ctx.value();
+        if (!closeTime || closeTime !== ctx.valueOf(path.openTime)) {
+          return undefined;
+        }
+        return {
+          kind: 'same-times',
+          message:
+            'Closing time must differ from opening time. For a lot that never closes, use 00:00 to 23:59.',
+        };
+      });
 
       maxLength(path.description, 1000, {
         message: 'Description must be 1000 characters or fewer.',
@@ -179,7 +184,12 @@ export class ManagerLotForm implements OnInit {
         this.statusLine.set(LOT_STATE_LINE[lotState(response.data)]);
       }
     } catch (err) {
-      if (err instanceof HttpErrorResponse && (err.status === 401 || err.status === 404)) {
+      if (err instanceof HttpErrorResponse && err.status === 401) {
+        this.authService.clearSession();
+        void this.router.navigateByUrl('/login');
+        return;
+      }
+      if (err instanceof HttpErrorResponse && (err.status === 403 || err.status === 404)) {
         this.redirectWithError(
           err.status === 404
             ? 'That lot could not be found. It may have been removed.'
@@ -202,7 +212,6 @@ export class ManagerLotForm implements OnInit {
       name: lot.name,
       address: lot.address,
       city: formatCity(lot.city),
-      totalSpots: lot.totalSpots,
       minPricePerHour: lot.minPricePerHour,
       maxPricePerHour: lot.maxPricePerHour,
       openTime: lot.openTime.slice(0, 5),
@@ -218,7 +227,6 @@ export class ManagerLotForm implements OnInit {
       name: value.name.trim(),
       address: value.address.trim(),
       city: value.city.trim(),
-      totalSpots: value.totalSpots!,
       minPricePerHour: value.minPricePerHour!,
       maxPricePerHour: value.maxPricePerHour!,
       openTime: `${value.openTime}:00`,
