@@ -159,6 +159,9 @@ describe('ManagerSpots', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Whitefield Central Lot');
     expect(text).toContain('A-01');
+    const grid = (fixture.nativeElement as HTMLElement).querySelector('[data-spot-grid]')!;
+    expect(grid.classList).toContain('grid-cols-4');
+    expect(grid.classList).toContain('sm:grid-cols-8');
   });
 
   it('derives the distinct, sorted floor list from the spots returned for the lot', async () => {
