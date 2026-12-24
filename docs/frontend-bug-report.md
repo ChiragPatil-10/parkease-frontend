@@ -9,29 +9,29 @@ Sources: the live test of 23 December 2026 and a code audit on 24 December 2026.
 | Low | 9 |
 | **Total** | **20** |
 
-**No fix is confirmed yet.** Unit tests cannot run on this computer: Angular CLI 22.1.7 needs Node 22.22.3 or newer (or 24.15, or 26) and Node 22.22.0 is installed. The code, templates and tests pass the Angular type check.
+All fixes are merged into `develop`. The full unit test suite ran after every merge. No fix has been live tested.
 
 ## Overview
 
 | ID | Severity | Page | Problem | Status |
 |---|---|---|---|---|
-| FE-001 | High | Find lots (driver) | City results and the location banner are squeezed on phones. | Implemented on its branch, not merged |
-| FE-002 | Medium | My Lots (manager) | Lot buttons run past the card on phones. | Implemented on its branch, not merged |
-| FE-003 | Medium | Lot detail (driver) | The vehicle dropdown is wider than the summary card. | Implemented on its branch, not merged |
-| FE-004 | Medium | Bulk create spots (manager) | The vehicle type dropdown can show a different value from the one that is sent. | Implemented on its branch, not merged |
-| FE-005 | Medium | Spots (manager) | After bulk create the page opens the first lot, not the one just edited. | Implemented on its branch, not merged |
-| FE-006 | Medium | Booking detail (driver) | A booking that waits for payment never updates by itself. | Implemented on its branch, not merged |
-| FE-007 | Medium | Lot detail, Spots | White spot numbers are hard to read on the coloured tiles. | Implemented on its branch, not merged |
-| FE-008 | Low | Create and edit lot (manager) | A design label is shown above the page. | Implemented on its branch, not merged |
-| FE-009 | Low | All pages | The browser tab says "ParkeaseFrontend". | Implemented on its branch, not merged |
-| FE-010 | Medium | Spots (manager) | Another lot's spots can appear after switching lots. | Implemented on its branch, not merged |
-| FE-011 | Low | Spots (manager) | Spot tiles are too narrow on phones. | Implemented on its branch, not merged |
-| FE-012 | Medium | Find lots (driver) | The page can stay on "Checking location access" forever. | Implemented on its branch, not merged |
-| FE-013 | Low | Approval queue (admin) | The queue looks empty after the last item on a later page is handled. | Implemented on its branch, not merged |
-| FE-014 | Medium | Booking review (driver) | The reason for a refused booking is hidden. | Implemented on its branch, not merged |
-| FE-015 | Low | 13 pages and dialogs with error boxes, Find lots | Some error and status text is below AA contrast. | Implemented on its branch, not merged |
-| FE-016 | Low | Register driver, Register manager | A refused registration only says "Validation failed." | Implemented on its branch, not merged |
-| FE-017 | Low | Find lots, Lot detail | Wrong plural for one item. | Implemented on its branch, not merged |
+| FE-001 | High | Find lots (driver) | City results and the location banner are squeezed on phones. | Fixed |
+| FE-002 | Medium | My Lots (manager) | Lot buttons run past the card on phones. | Fixed |
+| FE-003 | Medium | Lot detail (driver) | The vehicle dropdown is wider than the summary card. | Fixed |
+| FE-004 | Medium | Bulk create spots (manager) | The vehicle type dropdown can show a different value from the one that is sent. | Fixed |
+| FE-005 | Medium | Spots (manager) | After bulk create the page opens the first lot, not the one just edited. | Fixed |
+| FE-006 | Medium | Booking detail (driver) | A booking that waits for payment never updates by itself. | Fixed |
+| FE-007 | Medium | Lot detail, Spots | White spot numbers are hard to read on the coloured tiles. | Fixed |
+| FE-008 | Low | Create and edit lot (manager) | A design label is shown above the page. | Fixed |
+| FE-009 | Low | All pages | The browser tab says "ParkeaseFrontend". | Fixed |
+| FE-010 | Medium | Spots (manager) | Another lot's spots can appear after switching lots. | Fixed |
+| FE-011 | Low | Spots (manager) | Spot tiles are too narrow on phones. | Fixed |
+| FE-012 | Medium | Find lots (driver) | The page can stay on "Checking location access" forever. | Fixed |
+| FE-013 | Low | Approval queue (admin) | The queue looks empty after the last item on a later page is handled. | Fixed |
+| FE-014 | Medium | Booking review (driver) | The reason for a refused booking is hidden. | Fixed |
+| FE-015 | Low | 13 pages and dialogs with error boxes, Find lots | Some error and status text is below AA contrast. | Fixed |
+| FE-016 | Low | Register driver, Register manager | A refused registration only says "Validation failed." | Fixed |
+| FE-017 | Low | Find lots, Lot detail | Wrong plural for one item. | Fixed |
 | FE-018 | Medium | Manager pages | A manager who acts on another manager's lot is logged out. | Pending decision PD-14 |
 | FE-019 | Low | Payment window | Name, email and phone are not filled in the Razorpay window. | Pending decision PD-15 |
 | FE-020 | Low | Find lots (driver) | The map shows fixed, made-up markers. | Pending decision PD-16 |
@@ -48,8 +48,8 @@ Sources: the live test of 23 December 2026 and a code audit on 24 December 2026.
 - **Expected:** One card per row on phones.
 - **Actual:** Unreadable narrow cards at 375 px.
 - **Proposed solution:** One column on phones, two from `sm`, three from `lg`. The banner stacks below `sm`.
-- **Fix status:** Implemented on its branch, not merged
-- **Automated verification:** Type check passed. Unit tests written or updated, not run.
+- **Fix status:** Fixed
+- **Automated verification:** Passed. 1034 unit tests passed after the merge. Not live tested.
 - **Branch:** `fix/phone-layout`
 
 ### FE-002: Lot buttons run past the card on phones.
@@ -62,8 +62,8 @@ Sources: the live test of 23 December 2026 and a code audit on 24 December 2026.
 - **Expected:** Buttons wrap inside the card.
 - **Actual:** Buttons overflow at 375 px.
 - **Proposed solution:** Stop shrinking only from `sm` upwards.
-- **Fix status:** Implemented on its branch, not merged
-- **Automated verification:** Type check passed. Unit tests written or updated, not run.
+- **Fix status:** Fixed
+- **Automated verification:** Passed. 1034 unit tests passed after the merge. Not live tested.
 - **Branch:** `fix/phone-layout`
 
 ### FE-003: The vehicle dropdown is wider than the summary card.
@@ -76,8 +76,8 @@ Sources: the live test of 23 December 2026 and a code audit on 24 December 2026.
 - **Expected:** It stays inside.
 - **Actual:** The dropdown sticks out of the card.
 - **Proposed solution:** Add `min-w-0` to the value cell.
-- **Fix status:** Implemented on its branch, not merged
-- **Automated verification:** Type check passed. Unit tests written or updated, not run.
+- **Fix status:** Fixed
+- **Automated verification:** Passed. 1034 unit tests passed after the merge. Not live tested.
 - **Branch:** `fix/phone-layout`
 
 ### FE-004: The vehicle type dropdown can show a different value from the one that is sent.
@@ -90,8 +90,8 @@ Sources: the live test of 23 December 2026 and a code audit on 24 December 2026.
 - **Expected:** The dropdown shows what will be sent.
 - **Actual:** Shows Two Wheeler, sends Four Wheeler.
 - **Proposed solution:** Mark the chosen option with `[selected]`.
-- **Fix status:** Implemented on its branch, not merged
-- **Automated verification:** Type check passed. Unit tests written or updated, not run.
+- **Fix status:** Fixed
+- **Automated verification:** Passed. 1035 unit tests passed after the merge. Not live tested.
 - **Branch:** `fix/bulk-create-dropdowns`
 
 ### FE-005: After bulk create the page opens the first lot, not the one just edited.
@@ -104,8 +104,8 @@ Sources: the live test of 23 December 2026 and a code audit on 24 December 2026.
 - **Expected:** The same lot opens again.
 - **Actual:** The new spots seem to be missing.
 - **Proposed solution:** Read `?lotId=` and send it from bulk create.
-- **Fix status:** Implemented on its branch, not merged
-- **Automated verification:** Type check passed. Unit tests written or updated, not run.
+- **Fix status:** Fixed
+- **Automated verification:** Passed. 1032 unit tests passed after the merge. Not live tested.
 - **Branch:** `fix/manager-spots-lot-selection`
 
 ### FE-006: A booking that waits for payment never updates by itself.
@@ -118,8 +118,8 @@ Sources: the live test of 23 December 2026 and a code audit on 24 December 2026.
 - **Expected:** The new status appears without a reload.
 - **Actual:** Pay and Cancel stay after the server has cancelled the booking.
 - **Proposed solution:** Read the booking again every 10 seconds while it is Pending, except while the driver is paying or cancelling.
-- **Fix status:** Implemented on its branch, not merged
-- **Automated verification:** Type check passed. Unit tests written or updated, not run.
+- **Fix status:** Fixed
+- **Automated verification:** Passed. 1038 unit tests passed after the merge. Not live tested.
 - **Branch:** `fix/pending-booking-refresh`
 
 ### FE-007: White spot numbers are hard to read on the coloured tiles.
@@ -132,8 +132,8 @@ Sources: the live test of 23 December 2026 and a code audit on 24 December 2026.
 - **Expected:** At least 4.5:1.
 - **Actual:** Fails WCAG AA.
 - **Proposed solution:** Use the existing `ink` colour: 7.83:1, 9.88:1 and 4.56:1.
-- **Fix status:** Implemented on its branch, not merged
-- **Automated verification:** Type check passed. Unit tests written or updated, not run.
+- **Fix status:** Fixed
+- **Automated verification:** Passed. 1039 unit tests passed after the merge. Not live tested.
 - **Branch:** `fix/text-contrast`
 
 ### FE-008: A design label is shown above the page.
@@ -146,8 +146,8 @@ Sources: the live test of 23 December 2026 and a code audit on 24 December 2026.
 - **Expected:** Not shown.
 - **Actual:** "MANAGER - CREATE / EDIT LOT" is visible.
 - **Proposed solution:** Remove it.
-- **Fix status:** Implemented on its branch, not merged
-- **Automated verification:** Type check passed. Unit tests written or updated, not run.
+- **Fix status:** Fixed
+- **Automated verification:** Passed. 1041 unit tests passed after the merge. Not live tested.
 - **Branch:** `fix/ui-wording`
 
 ### FE-009: The browser tab says "ParkeaseFrontend".
@@ -160,8 +160,8 @@ Sources: the live test of 23 December 2026 and a code audit on 24 December 2026.
 - **Expected:** "ParkEase".
 - **Actual:** Wrong name.
 - **Proposed solution:** Change the title.
-- **Fix status:** Implemented on its branch, not merged
-- **Automated verification:** Type check passed. No test covers the page title.
+- **Fix status:** Fixed
+- **Automated verification:** Build passed. No test covers the page title.
 - **Branch:** `fix/ui-wording`
 
 ### FE-010: Another lot's spots can appear after switching lots.
@@ -174,8 +174,8 @@ Sources: the live test of 23 December 2026 and a code audit on 24 December 2026.
 - **Expected:** Only the selected lot's spots, or an error.
 - **Actual:** Lot A's spots under lot B's name, or "This lot has no spots yet" after an error.
 - **Proposed solution:** Ignore old answers, clear the grid on a switch, and hide the empty text after an error.
-- **Fix status:** Implemented on its branch, not merged
-- **Automated verification:** Type check passed. Unit tests written or updated, not run.
+- **Fix status:** Fixed
+- **Automated verification:** Passed. 1032 unit tests passed after the merge. Not live tested.
 - **Branch:** `fix/manager-spots-lot-selection`
 
 ### FE-011: Spot tiles are too narrow on phones.
@@ -188,8 +188,8 @@ Sources: the live test of 23 December 2026 and a code audit on 24 December 2026.
 - **Expected:** Numbers fit.
 - **Actual:** Spot numbers do not fit their tile.
 - **Proposed solution:** Four columns on phones, eight from `sm`.
-- **Fix status:** Implemented on its branch, not merged
-- **Automated verification:** Type check passed. Unit tests written or updated, not run.
+- **Fix status:** Fixed
+- **Automated verification:** Passed. 1034 unit tests passed after the merge. Not live tested.
 - **Branch:** `fix/phone-layout`
 
 ### FE-012: The page can stay on "Checking location access" forever.
@@ -202,8 +202,8 @@ Sources: the live test of 23 December 2026 and a code audit on 24 December 2026.
 - **Expected:** City search appears after a short wait.
 - **Actual:** No results and no city search if the device never gets a position.
 - **Proposed solution:** Add a 10 second limit. The existing fallback then runs.
-- **Fix status:** Implemented on its branch, not merged
-- **Automated verification:** Type check passed. Unit tests written or updated, not run.
+- **Fix status:** Fixed
+- **Automated verification:** Passed. 1040 unit tests passed after the merge. Not live tested.
 - **Branch:** `fix/location-timeout`
 
 ### FE-013: The queue looks empty after the last item on a later page is handled.
@@ -216,8 +216,8 @@ Sources: the live test of 23 December 2026 and a code audit on 24 December 2026.
 - **Expected:** The last existing page.
 - **Actual:** Empty list although applications remain.
 - **Proposed solution:** Load the last page instead, as the users and lots pages already do.
-- **Fix status:** Implemented on its branch, not merged
-- **Automated verification:** Type check passed. Unit tests written or updated, not run.
+- **Fix status:** Fixed
+- **Automated verification:** Passed. 1041 unit tests passed after the merge. Not live tested.
 - **Branch:** `fix/approval-queue-last-page`
 
 ### FE-014: The reason for a refused booking is hidden.
@@ -230,8 +230,8 @@ Sources: the live test of 23 December 2026 and a code audit on 24 December 2026.
 - **Expected:** The server's reason.
 - **Actual:** "Something went wrong" when the lot is closed or the vehicle is not active.
 - **Proposed solution:** Show the 409 message and a link back to the spots.
-- **Fix status:** Implemented on its branch, not merged
-- **Automated verification:** Type check passed. Unit tests written or updated, not run.
+- **Fix status:** Fixed
+- **Automated verification:** Passed. 1039 unit tests passed after the merge. Not live tested.
 - **Branch:** `fix/show-refusal-reasons`
 
 ### FE-015: Some error and status text is below AA contrast.
@@ -244,8 +244,8 @@ Sources: the live test of 23 December 2026 and a code audit on 24 December 2026.
 - **Expected:** At least 4.5:1.
 - **Actual:** Fails WCAG AA.
 - **Proposed solution:** Red 700 (5.88:1) and green 700 (4.94:1).
-- **Fix status:** Implemented on its branch, not merged
-- **Automated verification:** Type check passed. Unit tests written or updated, not run.
+- **Fix status:** Fixed
+- **Automated verification:** Passed. 1039 unit tests passed after the merge. Not live tested.
 - **Branch:** `fix/text-contrast`
 
 ### FE-016: A refused registration only says "Validation failed."
@@ -258,8 +258,8 @@ Sources: the live test of 23 December 2026 and a code audit on 24 December 2026.
 - **Expected:** The field's message.
 - **Actual:** For example a name over 100 characters gives no hint.
 - **Proposed solution:** Show the first field message.
-- **Fix status:** Implemented on its branch, not merged
-- **Automated verification:** Type check passed. Unit tests written or updated, not run.
+- **Fix status:** Fixed
+- **Automated verification:** Passed. 1039 unit tests passed after the merge. Not live tested.
 - **Branch:** `fix/show-refusal-reasons`
 
 ### FE-017: Wrong plural for one item.
@@ -272,8 +272,8 @@ Sources: the live test of 23 December 2026 and a code audit on 24 December 2026.
 - **Expected:** "1 LOT IN", "1 hr".
 - **Actual:** "1 LOTS IN", "1 hrs".
 - **Proposed solution:** Choose the word by the count.
-- **Fix status:** Implemented on its branch, not merged
-- **Automated verification:** Type check passed. Unit tests written or updated, not run.
+- **Fix status:** Fixed
+- **Automated verification:** Passed. 1041 unit tests passed after the merge. Not live tested.
 - **Branch:** `fix/ui-wording`
 
 ### FE-018: A manager who acts on another manager's lot is logged out.

@@ -3,18 +3,17 @@
 | | Count |
 |---|---|
 | Bugs found | 20 |
-| Implemented, waiting for unit tests and merge | 17 |
+| Fixed and merged into `develop` | 17 |
 | Waiting for a decision | 3 |
-| Merged | 0 |
 
 | Check | Result |
 |---|---|
 | Angular type check, code and templates | Passed on every branch and on all branches together |
 | Angular type check, unit tests | Passed on every branch and on all branches together |
-| `npm test` | Not run |
-| `npm run build` | Not run |
+| `npm test` after the last merge | 1041 passed, 0 failed |
+| `npm run build` | Passed |
 
-Unit tests cannot run on this computer: Angular CLI 22.1.7 needs Node 22.22.3 or newer (or 24.15, or 26) and Node 22.22.0 is installed.
+Node 22.24.0 was used. Angular CLI 22.1.7 needs 22.22.3 or newer.
 
 ## Visible design changes
 
@@ -33,8 +32,4 @@ Unit tests cannot run on this computer: Angular CLI 22.1.7 needs Node 22.22.3 or
 
 ## Next step
 
-1. Update Node.
-2. Run `npm test` and `npm run build` on each branch.
-3. Merge the branches that pass into `develop`.
-
-Live tests are listed in the backend repository: [deferred-live-testing.md](https://github.com/ChiragPatil-10/parkease-backend/blob/dev/docs/deferred-live-testing.md).
+Nothing has been live tested since the fixes. Live tests are listed in the backend repository: [deferred-live-testing.md](https://github.com/ChiragPatil-10/parkease-backend/blob/dev/docs/deferred-live-testing.md).
