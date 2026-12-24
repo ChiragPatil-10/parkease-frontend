@@ -14,6 +14,8 @@ const RADIUS_OPTIONS: RadiusKm[] = [1, 2, 5, 10];
 const DEFAULT_RADIUS: RadiusKm = 2;
 // Search endpoint caps pageSize at 50; the design has no pagination controls, so one page covers it.
 const SEARCH_PAGE_SIZE = 50;
+/** Without a limit the browser may wait forever for a position and the page would never leave its loading line. */
+const LOCATION_TIMEOUT_MS = 10_000;
 
 function isHttpStatus(err: unknown, ...statuses: number[]): boolean {
   return err instanceof HttpErrorResponse && statuses.includes(err.status);
@@ -217,6 +219,7 @@ export class DriverLots implements OnInit {
         (position) =>
           resolve({ latitude: position.coords.latitude, longitude: position.coords.longitude }),
         (error) => reject(error),
+        { timeout: LOCATION_TIMEOUT_MS },
       );
     });
   }
