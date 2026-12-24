@@ -261,7 +261,7 @@ describe('ManagerSpots', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     expect(component.error()).toBeNull();
-    expect(el.querySelector('.text-red-600')).toBeNull();
+    expect(el.querySelector('.text-red-700')).toBeNull();
     expect(el.textContent).not.toContain('Slow down');
     expect(el.textContent).not.toContain("You don't have any lots yet.");
     expect(el.querySelector('[data-rate-limited]')?.textContent).toContain(
@@ -296,7 +296,7 @@ describe('ManagerSpots', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(component.error()).toBeNull();
     expect(el.textContent).toContain('Whitefield Central Lot');
-    expect(el.querySelector('.text-red-600')).toBeNull();
+    expect(el.querySelector('.text-red-700')).toBeNull();
     expect(el.textContent).not.toContain('This lot has no spots yet');
     expect(el.querySelector('[data-rate-limited]')).toBeTruthy();
 
@@ -345,7 +345,7 @@ describe('ManagerSpots', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(component.spots().length).toBe(3);
     expect(component.error()).toBeNull();
-    expect(el.querySelector('.text-red-600')).toBeNull();
+    expect(el.querySelector('.text-red-700')).toBeNull();
     expect(el.querySelector('[data-rate-limited]')).toBeNull();
     expect(el.textContent).toContain('B-01');
   });

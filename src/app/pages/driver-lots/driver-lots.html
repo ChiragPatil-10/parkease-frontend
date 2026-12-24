@@ -98,7 +98,7 @@
                 <div class="shrink-0 text-right">
                   <p class="text-sm font-semibold text-ink">₹{{ lot.minPricePerHour }}/hr</p>
                   @if (lot.isOpen) {
-                    <p class="mt-1 text-sm text-green-600">Open now</p>
+                    <p class="mt-1 text-sm text-green-700">Open now</p>
                   }
                 </div>
               </a>
@@ -215,7 +215,7 @@
                 <div class="mt-2 flex items-center gap-2 text-sm">
                   <span class="text-muted">₹{{ lot.minPricePerHour }}/hr</span>
                   @if (lot.isOpen) {
-                    <span class="text-green-600">{{ lot.availableSpots }} available</span>
+                    <span class="text-green-700">{{ lot.availableSpots }} available</span>
                   } @else {
                     <span class="text-muted">Not taking bookings right now</span>
                   }

@@ -339,6 +339,8 @@ describe('DriverLotDetail', () => {
     it('disables reserved and occupied spots', async () => {
       const { el } = await open();
 
+      // Ink, not white: white on the green tile is only 2.22:1.
+      expect(spotButton(el, 'A-02').classList).toContain('text-ink');
       expect(spotButton(el, 'A-02').disabled).toBe(true);
       expect(spotButton(el, 'A-03').disabled).toBe(true);
       await click(el, spotButton(el, 'A-02'));

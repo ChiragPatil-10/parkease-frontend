@@ -204,7 +204,7 @@ describe('ManagerLots', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(component.error()).toBeNull();
     expect(component.loading()).toBe(false);
-    expect(el.querySelector('.text-red-600')).toBeNull();
+    expect(el.querySelector('.text-red-700')).toBeNull();
     expect(el.textContent).not.toContain('Slow down');
     expect(el.textContent).not.toContain("You haven't added any lots yet.");
     expect(el.querySelector('[data-rate-limited]')?.textContent).toContain(
