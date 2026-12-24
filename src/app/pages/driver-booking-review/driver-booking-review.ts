@@ -521,6 +521,8 @@ export class DriverBookingReview implements OnInit, OnDestroy {
       this.finish('refused');
       return;
     }
+    // A 503 says what could not be checked and that nothing was booked; the driver can try again.
+    this.noticeMessage.set(isHttpStatus(err, 503) ? serverMessage(err) : '');
     this.finish('error');
   }
 

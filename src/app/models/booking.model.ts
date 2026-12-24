@@ -40,6 +40,8 @@ export interface BookingResponse {
   status: BookingStatus;
   /** UTC with Z; present only while Pending. */
   paymentDueAt?: string | null;
+  /** UTC with Z: end of the time the driver chose and paid for; null on older bookings. */
+  paidUntil?: string | null;
   createdAt: string;
   updatedAt: string;
   /** Snapshot taken when the booking was created; null on older bookings (fall back to a lookup). */

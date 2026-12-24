@@ -536,6 +536,38 @@ describe('DriverBookingDetail', () => {
     });
   });
 
+  describe('no-show rule', () => {
+    const note = () => el.querySelector('[data-no-show-note]')?.textContent?.trim();
+
+    it('tells a driver with a confirmed booking until when they can check in', async () => {
+      bookingResult = () =>
+        of(envelope(booking('Confirmed', { paidUntil: '2026-10-24T12:00:00Z' })));
+      await setup();
+
+      expect(text()).toContain('Paid until');
+      expect(note()).toContain('Check in before Today,');
+      expect(note()).toContain('is not refunded');
+    });
+
+    it('still states the rule for an older booking without a paid-until time', async () => {
+      await setup();
+      expect(text()).not.toContain('Paid until');
+      expect(note()).toContain('Check in before the end of the time you paid for.');
+    });
+
+    it('explains a no-show', async () => {
+      bookingResult = () => of(envelope(booking('NoShow')));
+      await setup();
+      expect(note()).toContain('You did not check in during the time you paid for');
+    });
+
+    it('says nothing once the driver has checked in', async () => {
+      bookingResult = () => of(envelope(booking('CheckedIn')));
+      await setup();
+      expect(note()).toBeUndefined();
+    });
+  });
+
   describe('cancelled status text', () => {
     it.each([
       ['DriverCancelled', 'Cancelled'],
