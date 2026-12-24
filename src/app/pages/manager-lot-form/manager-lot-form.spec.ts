@@ -90,9 +90,10 @@ describe('ManagerLotForm', () => {
   });
 
   it('shows the create heading and does not fetch a lot when there is no id param', () => {
-    const { component } = createFixture();
+    const { fixture, component } = createFixture();
 
     expect(component.heading).toBe('Add a new lot');
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('CREATE / EDIT LOT');
     expect(component.loading()).toBe(false);
   });
 
