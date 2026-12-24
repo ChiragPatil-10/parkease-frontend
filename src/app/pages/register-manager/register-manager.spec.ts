@@ -156,7 +156,7 @@ describe('RegisterManager', () => {
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
-  it('surfaces the API message on a 422 validation response', async () => {
+  it('surfaces the first field message on a 422 validation response', async () => {
     const component = createFixture(
       'Priya Shah',
       'priya@example.com',
@@ -180,7 +180,7 @@ describe('RegisterManager', () => {
 
     await submission;
 
-    expect(component.serverError()).toBe('Validation failed.');
+    expect(component.serverError()).toBe('Phone is required.');
   });
 
   it('shows no inline error on 429 responses and ends the busy state', async () => {

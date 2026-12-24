@@ -520,16 +520,20 @@ describe('DriverBookingReview', () => {
       expect(FakeCheckout.instances.length).toBe(1);
     });
 
-    it('does not retry other 409 conflicts', async () => {
-      createResponse = () => httpError(409, 'This vehicle is not active.');
-      await create();
+    it.each(['This vehicle is not active.', 'This parking lot is closed.'])(
+      'shows the reason and does not retry when the server refuses: %s',
+      async (reason) => {
+        createResponse = () => httpError(409, reason);
+        await create();
 
-      await clickPay();
-      await flush(5000);
+        await clickPay();
+        await flush(5000);
 
-      expect(api.post).toHaveBeenCalledTimes(1);
-      expect(text()).toContain('Something went wrong. Please try again.');
-    });
+        expect(api.post).toHaveBeenCalledTimes(1);
+        expect(el.querySelector('[role="alert"]')?.textContent).toContain(reason);
+        expect(text()).not.toContain('Something went wrong');
+      },
+    );
   });
 
   describe('waiting for the payment order', () => {
