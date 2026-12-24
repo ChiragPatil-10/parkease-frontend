@@ -151,6 +151,26 @@ describe('AdminApprovalQueue', () => {
       expect(component.applicationsLoading()).toBe(false);
     });
 
+    it('steps back to the last page when the requested page no longer exists', async () => {
+      const { fixture, component } = createFixture();
+      fixture.detectChanges();
+      flushInitialApplications();
+      await Promise.resolve();
+
+      const done = component.loadApplications(2);
+      httpMock
+        .expectOne((r) => r.url === APPLICATIONS_URL && r.params.get('page') === '2')
+        .flush(envelope({ items: [], totalCount: 1, page: 2, pageSize: 10, totalPages: 1 }));
+      await Promise.resolve();
+      await Promise.resolve();
+      flushInitialApplications();
+      await done;
+
+      expect(component.applications()).toEqual([APPLICATION_A]);
+      expect(component.applicationsPage()).toBe(1);
+      expect(component.applicationsLoading()).toBe(false);
+    });
+
     it('refetches with the new page when the page changes', async () => {
       const { fixture, component } = createFixture();
       fixture.detectChanges();
