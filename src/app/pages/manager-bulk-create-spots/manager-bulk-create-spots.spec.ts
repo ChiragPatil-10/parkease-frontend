@@ -111,6 +111,20 @@ describe('ManagerBulkCreateSpots', () => {
     expect(text).toContain('Add spots - Whitefield Central Lot');
   });
 
+  it('shows in every dropdown the value that will be sent', async () => {
+    const { fixture, component } = createFixture();
+    await flushLot(fixture);
+    const shown = () =>
+      Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('select')).map((s) => s.value);
+
+    expect(shown()).toEqual(['Floor 1', 'Compact', 'Four Wheeler']);
+
+    component.updateRow(0, 'spotType', 'Large');
+    component.updateRow(0, 'vehicleType', 'Heavy');
+    fixture.detectChanges();
+    expect(shown()).toEqual(['Floor 1', 'Large', 'Heavy']);
+  });
+
   it('clears the session and redirects to /login on a 401 while loading the lot', async () => {
     const { fixture } = createFixture();
 
