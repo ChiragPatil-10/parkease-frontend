@@ -190,6 +190,18 @@ describe('DriverLots', () => {
       },
     );
 
+    it('gives the position lookup a time limit and falls back to State B when it fails', async () => {
+      stubPermission('granted');
+      const geo = stubGeolocation('error');
+      const { fixture, c } = createFixture();
+      fixture.detectChanges();
+      await settle();
+
+      expect((geo.mock.calls[0] as unknown[])[2]).toEqual({ timeout: 10_000 });
+      expect(c.resolvingPermission()).toBe(false);
+      expect(c.locationGranted()).toBe(false);
+    });
+
     it('shows State B when the Permissions API is unavailable', async () => {
       stubPermission(null);
       stubGeolocation('success');
