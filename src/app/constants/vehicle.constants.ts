@@ -3,8 +3,7 @@ import { VehicleType } from '../models/spot.model';
 export const VEHICLE_API = {
   create: '/api/vehicles',
   my: '/api/vehicles/my',
-  one: (vehicleId: string) => `/api/vehicles/${vehicleId}`,
-  byId: (vehicleId: string, confirm: boolean) => `/api/vehicles/${vehicleId}?confirm=${confirm}`,
+  byId: (vehicleId: string) => `/api/vehicles/${vehicleId}`,
 } as const;
 
 /** Requests carry vehicleType as the enum ordinal (04-Vehicle-Service.md); responses use the string. */

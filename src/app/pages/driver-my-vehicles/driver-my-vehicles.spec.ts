@@ -435,7 +435,7 @@ describe('DriverMyVehicles', () => {
   });
 
   describe('delete vehicle', () => {
-    const deleteUrl = (confirm: boolean) => `${API}/api/vehicles/v-1?confirm=${confirm}`;
+    const deleteUrl = `${API}/api/vehicles/v-1`;
     const dialog = () => root.querySelector('[role="alertdialog"]');
 
     beforeEach(async () => {
@@ -443,12 +443,12 @@ describe('DriverMyVehicles', () => {
       await click(all('main li button')[0]);
     });
 
-    it('deletes without confirm, then closes the dialog and removes the card', async () => {
+    it('deletes, then closes the dialog and removes the card', async () => {
       expect(dialog()?.textContent).toContain('KA 05 MJ 4471');
       expect(dialog()?.textContent).toContain('(Honda City)');
       await click(dialog()!.querySelectorAll('button')[1]);
 
-      const req = httpMock.expectOne(deleteUrl(false));
+      const req = httpMock.expectOne(deleteUrl);
       expect(req.request.method).toBe('DELETE');
       req.flush(envelope(null, 'Vehicle deleted.'));
       await settle();
@@ -460,33 +460,47 @@ describe('DriverMyVehicles', () => {
 
     it('treats 404 as already deleted', async () => {
       await click(dialog()!.querySelectorAll('button')[1]);
-      httpMock.expectOne(deleteUrl(false)).flush(failure('Not found'), { status: 404, statusText: 'NF' });
+      httpMock.expectOne(deleteUrl).flush(failure('Not found'), { status: 404, statusText: 'NF' });
       await settle();
       expect(dialog()).toBeNull();
       expect(cards().length).toBe(1);
     });
 
-    it('switches to the warning variant on 409 and deletes with confirm=true', async () => {
+    it('explains a 409 refusal and offers no way to delete anyway', async () => {
       await click(dialog()!.querySelectorAll('button')[1]);
-      httpMock.expectOne(deleteUrl(false)).flush(
-        failure('This vehicle has an upcoming booking - deleting it will cancel that booking.'),
-        { status: 409, statusText: 'Conflict' },
-      );
+      httpMock
+        .expectOne(deleteUrl)
+        .flush(failure('This vehicle has an active booking.'), { status: 409, statusText: 'Conflict' });
       await settle();
 
-      expect(dialog()?.textContent).toContain('upcoming booking');
-      const confirmButton = dialog()!.querySelectorAll('button')[1];
-      expect(confirmButton.textContent?.trim()).toBe('Delete anyway');
+      expect(dialog()?.textContent).toContain("This vehicle can't be deleted yet");
+      expect(dialog()?.textContent).toContain('This vehicle has an active booking.');
+      expect(dialog()?.textContent).toContain('was not deleted');
+      const buttons = Array.from(dialog()!.querySelectorAll('button'));
+      expect(buttons.map((b) => b.textContent?.trim())).toEqual(['Close']);
       expect(cards().length).toBe(2);
 
-      await click(confirmButton);
-      httpMock.expectOne(deleteUrl(true)).flush(envelope(null));
+      await click(buttons[0]);
+      expect(dialog()).toBeNull();
+    });
+
+    it('shows the reason of a 503 and lets the driver press Delete again', async () => {
+      const reason = "We couldn't check this vehicle's bookings right now. Please try again in a moment.";
+      await click(dialog()!.querySelectorAll('button')[1]);
+      httpMock
+        .expectOne(deleteUrl)
+        .flush(failure(reason), { status: 503, statusText: 'Service Unavailable' });
+      await settle();
+
+      expect(dialog()?.querySelector('[role="alert"]')?.textContent).toContain(reason);
+      await click(dialog()!.querySelectorAll('button')[1]);
+      httpMock.expectOne(deleteUrl).flush(envelope(null));
       await settle();
       expect(dialog()).toBeNull();
       expect(cards().length).toBe(1);
     });
 
-    it('makes no call when cancelled, in either step', async () => {
+    it('makes no call when cancelled or closed after a refusal', async () => {
       await click(button('Cancel'));
       expect(dialog()).toBeNull();
       httpMock.expectNone(() => true);
@@ -494,12 +508,12 @@ describe('DriverMyVehicles', () => {
 
       await click(all('main li button')[0]);
       await click(dialog()!.querySelectorAll('button')[1]);
-      httpMock.expectOne(deleteUrl(false)).flush(failure('Upcoming booking.'), {
+      httpMock.expectOne(deleteUrl).flush(failure('Upcoming booking.'), {
         status: 409,
         statusText: 'Conflict',
       });
       await settle();
-      await click(button('Cancel'));
+      await click(button('Close'));
       expect(dialog()).toBeNull();
       httpMock.expectNone(() => true);
       expect(cards().length).toBe(2);
@@ -511,13 +525,13 @@ describe('DriverMyVehicles', () => {
       confirmButton.click();
       await settle();
       expect(confirmButton.disabled).toBe(true);
-      httpMock.expectOne(deleteUrl(false)).flush(envelope(null));
+      httpMock.expectOne(deleteUrl).flush(envelope(null));
       await settle();
     });
 
     it('shows other errors inside the dialog and keeps it open', async () => {
       await click(dialog()!.querySelectorAll('button')[1]);
-      httpMock.expectOne(deleteUrl(false)).flush(failure('x'), { status: 500, statusText: 'err' });
+      httpMock.expectOne(deleteUrl).flush(failure('x'), { status: 500, statusText: 'err' });
       await settle();
       expect(dialog()?.textContent).toContain('Something went wrong on our side');
       expect(cards().length).toBe(2);
@@ -527,7 +541,7 @@ describe('DriverMyVehicles', () => {
       const confirmButton = dialog()!.querySelectorAll('button')[1] as HTMLButtonElement;
       await click(confirmButton);
       httpMock
-        .expectOne(deleteUrl(false))
+        .expectOne(deleteUrl)
         .flush(failure('Slow down'), { status: 429, statusText: 'Too Many' });
       await settle();
 
@@ -542,7 +556,7 @@ describe('DriverMyVehicles', () => {
     it('redirects to /login on 401', async () => {
       const clear = vi.spyOn(TestBed.inject(AuthService), 'clearSession');
       await click(dialog()!.querySelectorAll('button')[1]);
-      httpMock.expectOne(deleteUrl(false)).flush(failure(null), { status: 401, statusText: 'Unauthorized' });
+      httpMock.expectOne(deleteUrl).flush(failure(null), { status: 401, statusText: 'Unauthorized' });
       await settle();
       await harness.fixture.whenStable();
       expect(clear).toHaveBeenCalled();
@@ -617,7 +631,7 @@ describe('DriverMyVehicles', () => {
       await open([CAR]);
       await click(all('main li button')[0]);
       await click(root.querySelector('[role="alertdialog"]')!.querySelectorAll('button')[1]);
-      httpMock.expectOne(`${API}/api/vehicles/v-1?confirm=false`).flush(envelope(null));
+      httpMock.expectOne(`${API}/api/vehicles/v-1`).flush(envelope(null));
       await settle();
       expect(document.activeElement).toBe(button('+ Add vehicle'));
     });

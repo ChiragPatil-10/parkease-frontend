@@ -27,19 +27,19 @@ import { DialogBehavior } from '../dialog-behavior.directive';
           !
         </div>
         <h2 id="delete-vehicle-title" class="mt-4 text-xl font-bold text-ink">
-          Delete this vehicle?
+          {{ refusal() ? "This vehicle can't be deleted yet" : 'Delete this vehicle?' }}
         </h2>
         <div id="delete-vehicle-body">
           <p class="mt-2 text-sm text-muted">
             <span class="font-medium text-ink">{{ plate() }}</span>
-            ({{ name() }}) will be removed from your account.
+            ({{ name() }}) {{ refusal() ? 'was not deleted.' : 'will be removed from your account.' }}
           </p>
-          @if (warning(); as warning) {
+          @if (refusal(); as refusal) {
             <p
               role="alert"
               class="mt-4 rounded-lg border border-accent bg-amber-50 px-4 py-3 text-sm text-ink"
             >
-              {{ warning }}
+              {{ refusal }}
             </p>
           }
           @if (error(); as error) {
@@ -58,16 +58,18 @@ import { DialogBehavior } from '../dialog-behavior.directive';
             (click)="closed.emit()"
             class="rounded-lg border border-border bg-card px-5 py-2.5 text-sm text-ink"
           >
-            Cancel
+            {{ refusal() ? 'Close' : 'Cancel' }}
           </button>
+          @if (!refusal()) {
           <button
             type="button"
             (click)="confirmed.emit()"
             [disabled]="busy()"
             class="rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {{ busy() ? 'Deleting…' : confirmLabel() }}
+            {{ busy() ? 'Deleting…' : 'Delete' }}
           </button>
+          }
         </div>
       </div>
     </div>
@@ -76,8 +78,8 @@ import { DialogBehavior } from '../dialog-behavior.directive';
 export class DeleteVehicleDialog {
   readonly plate = input.required<string>();
   readonly name = input.required<string>();
-  readonly warning = input<string | null>(null);
-  readonly confirmLabel = input('Delete');
+  /** Why the backend refused: the vehicle has an active booking, so there is nothing left to confirm. */
+  readonly refusal = input<string | null>(null);
   readonly busy = input(false);
   readonly error = input<string | null>(null);
   readonly opener = input<HTMLElement | null>(null);

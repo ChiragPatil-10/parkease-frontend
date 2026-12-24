@@ -47,12 +47,9 @@ describe('VehicleService', () => {
     req.flush({ success: true, message: null, data: null, errors: null });
   });
 
-  it('deletes with the confirm flag as a query parameter', () => {
-    service.deleteVehicle('v-1', false).subscribe();
-    httpMock.expectOne(url('/api/vehicles/v-1?confirm=false')).flush({ success: true, message: null, data: null, errors: null });
-
-    service.deleteVehicle('v-1', true).subscribe();
-    const req = httpMock.expectOne(url('/api/vehicles/v-1?confirm=true'));
+  it('deletes a vehicle by id', () => {
+    service.deleteVehicle('v-1').subscribe();
+    const req = httpMock.expectOne(url('/api/vehicles/v-1'));
     expect(req.request.method).toBe('DELETE');
     req.flush({ success: true, message: null, data: null, errors: null });
   });
