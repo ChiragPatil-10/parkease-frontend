@@ -1,7 +1,7 @@
 import { Component, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NgTemplateOutlet } from '@angular/common';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ManagerNav } from '../../shared/components/manager-nav/manager-nav';
 import { AuthService } from '../../services/auth.service';
@@ -40,6 +40,7 @@ export class ManagerSpots implements OnInit {
   private readonly lotService = inject(ParkingLotService);
   private readonly spotService = inject(SpotService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly statusMeta = SPOT_STATUS_META;
 
@@ -68,6 +69,9 @@ export class ManagerSpots implements OnInit {
   protected readonly lotMenuOpen = signal(false);
   protected readonly addSpotsMenuOpen = signal(false);
 
+  /** Only the answer to the newest spots request is shown, so a slow lot cannot overwrite the current one. */
+  private spotsRequestId = 0;
+
   private readonly lotTrigger = viewChild<ElementRef<HTMLButtonElement>>('lotTrigger');
   private readonly addSpotsTrigger = viewChild<ElementRef<HTMLButtonElement>>('addSpotsTrigger');
 
@@ -91,7 +95,10 @@ export class ManagerSpots implements OnInit {
       const lots = response.data ?? [];
       this.lots.set(lots);
       if (lots.length > 0) {
-        await this.selectLot(lots[0].lotId);
+        // ?lotId= picks the lot (used when returning from bulk create); an unknown id falls back to the first.
+        const requestedId = this.route.snapshot.queryParamMap.get('lotId');
+        const initial = lots.find((lot) => lot.lotId === requestedId) ?? lots[0];
+        await this.selectLot(initial.lotId);
       }
     } catch (err) {
       if (isHttpStatus(err, 429)) {
@@ -108,7 +115,7 @@ export class ManagerSpots implements OnInit {
     this.selectedLotId.set(lotId);
     this.selectedFloor.set(null);
     this.closeMenus();
-    await this.loadSpots(lotId, true);
+    await this.loadSpots(lotId);
   }
 
   /** Floors are filtered on the client from the spots already loaded, so no request is made. */
@@ -116,37 +123,42 @@ export class ManagerSpots implements OnInit {
     this.selectedFloor.set(floor);
   }
 
-  private async loadSpots(lotId: string, selectDefaultFloor: boolean): Promise<void> {
+  private async loadSpots(lotId: string): Promise<void> {
+    const requestId = ++this.spotsRequestId;
+    // The spots on screen belong to the previous lot, so they must not stay if this load fails.
+    this.spots.set([]);
     this.spotsLoading.set(true);
     this.error.set(null);
     this.spotsRateLimited.set(false);
 
     try {
       const response = await firstValueFrom(this.spotService.getSpotsByLot(lotId));
-      this.spots.set(response.data ?? []);
-      if (selectDefaultFloor) {
-        this.selectedFloor.set(this.floors()[0] ?? null);
+      if (requestId !== this.spotsRequestId) {
+        return;
       }
+      this.spots.set(response.data ?? []);
+      this.selectedFloor.set(this.floors()[0] ?? null);
     } catch (err) {
+      if (requestId !== this.spotsRequestId) {
+        return;
+      }
       if (isHttpStatus(err, 429)) {
-        if (selectDefaultFloor) {
-          // Switching lots: the spots on screen belong to the previous lot, so they must not stay.
-          this.spots.set([]);
-        }
-        // Same lot (floor change): the grid stays. With nothing to show, a neutral Retry.
-        this.spotsRateLimited.set(this.spots().length === 0);
+        // Nothing to show: a neutral Retry.
+        this.spotsRateLimited.set(true);
       } else {
         this.error.set(this.resolveErrorMessage(err, "Couldn't load spots for this lot. Please try again."));
       }
     } finally {
-      this.spotsLoading.set(false);
+      if (requestId === this.spotsRequestId) {
+        this.spotsLoading.set(false);
+      }
     }
   }
 
   protected async retrySpots(): Promise<void> {
     const lotId = this.selectedLotId();
     if (lotId) {
-      await this.loadSpots(lotId, true);
+      await this.loadSpots(lotId);
     }
   }
 

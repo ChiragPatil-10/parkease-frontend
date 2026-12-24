@@ -137,7 +137,14 @@ export class ManagerBulkCreateSpots implements OnInit {
   }
 
   protected onCancel(): void {
-    void this.router.navigateByUrl('/manager/spots');
+    this.backToSpots();
+  }
+
+  /** Returns to the spot grid of the lot this page was opened for. */
+  private backToSpots(): void {
+    void this.router.navigateByUrl(
+      this.lotId ? `/manager/spots?lotId=${encodeURIComponent(this.lotId)}` : '/manager/spots',
+    );
   }
 
   protected async onSubmit(): Promise<void> {
@@ -155,7 +162,7 @@ export class ManagerBulkCreateSpots implements OnInit {
       const spots = this.rows().map((row) => this.toSpotCreateItem(row));
       const response = await firstValueFrom(this.spotService.bulkCreateSpots(this.lotId, spots));
       if (response.data) {
-        void this.router.navigateByUrl('/manager/spots');
+        this.backToSpots();
       }
     } catch (err) {
       this.handleSubmitError(err);

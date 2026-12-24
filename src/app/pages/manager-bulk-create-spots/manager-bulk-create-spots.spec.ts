@@ -282,7 +282,7 @@ describe('ManagerBulkCreateSpots', () => {
       expect(router.navigateByUrl).not.toHaveBeenCalled();
     });
 
-    it('navigates back to /manager/spots on a successful bulk create', async () => {
+    it('navigates back to the same lot on a successful bulk create', async () => {
       const { fixture, component } = createFixture();
       await flushLot(fixture);
       fillValidRow(component);
@@ -292,7 +292,7 @@ describe('ManagerBulkCreateSpots', () => {
       req.flush({ success: true, message: null, data: [{ spotId: 's-1' }], errors: null });
       await submission;
 
-      expect(router.navigateByUrl).toHaveBeenCalledWith('/manager/spots');
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/manager/spots?lotId=lot-1');
     });
 
     it('shows the backend message on a 409 (lot not approved)', async () => {
@@ -400,7 +400,7 @@ describe('ManagerBulkCreateSpots', () => {
 
       component.onCancel();
 
-      expect(router.navigateByUrl).toHaveBeenCalledWith('/manager/spots');
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/manager/spots?lotId=lot-1');
       httpMock.expectNone(BULK_URL);
     });
   });

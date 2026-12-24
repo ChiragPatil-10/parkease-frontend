@@ -42,7 +42,7 @@
 
             @if (lotMenuOpen()) {
               <div class="fixed inset-0 z-10" (click)="closeMenus()"></div>
-              <div role="menu" aria-label="Choose lot" role="menu" aria-label="Choose lot" class="absolute left-0 z-20 mt-1 w-72 rounded-lg border border-border bg-card py-1 shadow-lg">
+              <div role="menu" aria-label="Choose lot" class="absolute left-0 z-20 mt-1 w-72 rounded-lg border border-border bg-card py-1 shadow-lg">
                 @for (l of lots(); track l.lotId) {
                   <button
                     type="button"
@@ -120,7 +120,7 @@
         <p class="mt-6 text-center text-sm text-muted">Loading spots…</p>
       } @else if (spotsRateLimited()) {
         <app-load-retry class="mt-6" (retry)="retrySpots()" />
-      } @else if (floors().length === 0) {
+      } @else if (floors().length === 0 && !error()) {
         <div
           class="mt-6 flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border py-24"
         >

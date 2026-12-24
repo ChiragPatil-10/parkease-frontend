@@ -4,7 +4,7 @@ import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
-import { Router, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 import { ManagerSpots } from './manager-spots';
 import { PARKINGLOT_API } from '../../constants/parkinglot.constants';
@@ -133,6 +133,7 @@ describe('ManagerSpots', () => {
       selectedFloor: ManagerSpots['selectedFloor'];
       filteredSpots: ManagerSpots['filteredSpots'];
       selectFloor: ManagerSpots['selectFloor'];
+      selectLot: ManagerSpots['selectLot'];
       error: ManagerSpots['error'];
     };
     return { fixture, component };
@@ -348,6 +349,59 @@ describe('ManagerSpots', () => {
     expect(el.querySelector('.text-red-600')).toBeNull();
     expect(el.querySelector('[data-rate-limited]')).toBeNull();
     expect(el.textContent).toContain('B-01');
+  });
+
+  it('opens the lot named by ?lotId= in the URL', async () => {
+    TestBed.overrideProvider(ActivatedRoute, {
+      useValue: { snapshot: { queryParamMap: convertToParamMap({ lotId: LOT_2.lotId }) } },
+    });
+    const { fixture, component } = createFixture();
+    fixture.detectChanges();
+    httpMock.expectOne(LOTS_URL).flush({ success: true, message: null, data: [LOT_1, LOT_2], errors: null });
+    await Promise.resolve();
+    httpMock.expectOne(spotsUrl(LOT_2.lotId)).flush({ success: true, message: null, data: [], errors: null });
+    await flushAsync();
+
+    expect(component.selectedLotId()).toBe(LOT_2.lotId);
+  });
+
+  describe('switching lots', () => {
+    async function openLot1() {
+      const ctx = createFixture();
+      ctx.fixture.detectChanges();
+      httpMock.expectOne(LOTS_URL).flush({ success: true, message: null, data: [LOT_1, LOT_2], errors: null });
+      await Promise.resolve();
+      return ctx;
+    }
+
+    it('ignores a slow answer for the lot that is no longer selected', async () => {
+      const { component } = await openLot1();
+      const slow = httpMock.expectOne(spotsUrl(LOT_1.lotId));
+
+      void component.selectLot(LOT_2.lotId);
+      const lot2Spot = makeSpot({ spotId: 'spot-9', lotId: LOT_2.lotId, spotNumber: 'Z-09' });
+      httpMock.expectOne(spotsUrl(LOT_2.lotId)).flush({ success: true, message: null, data: [lot2Spot], errors: null });
+      slow.flush({ success: true, message: null, data: SPOTS_FLOOR_1_AND_2, errors: null });
+      await flushAsync();
+
+      expect(component.spots()).toEqual([lot2Spot]);
+    });
+
+    it('does not keep the old spots or claim the lot is empty when the new lot fails to load', async () => {
+      const { fixture, component } = await openLot1();
+      httpMock.expectOne(spotsUrl(LOT_1.lotId)).flush({ success: true, message: null, data: SPOTS_FLOOR_1_AND_2, errors: null });
+      await flushAsync();
+
+      void component.selectLot(LOT_2.lotId);
+      httpMock.expectOne(spotsUrl(LOT_2.lotId)).flush(null, { status: 500, statusText: 'Server Error' });
+      await flushAsync();
+      fixture.detectChanges();
+
+      const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+      expect(component.spots()).toEqual([]);
+      expect(text).toContain("Couldn't load spots for this lot. Please try again.");
+      expect(text).not.toContain('This lot has no spots yet');
+    });
   });
 
   it('shows an empty state when the manager has no lots', async () => {
