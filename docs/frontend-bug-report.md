@@ -32,9 +32,9 @@ All fixes are merged into `develop`. The full unit test suite ran after every me
 | FE-015 | Low | 13 pages and dialogs with error boxes, Find lots | Some error and status text is below AA contrast. | Fixed |
 | FE-016 | Low | Register driver, Register manager | A refused registration only says "Validation failed." | Fixed |
 | FE-017 | Low | Find lots, Lot detail | Wrong plural for one item. | Fixed |
-| FE-018 | Medium | Manager pages | A manager who acts on another manager's lot is logged out. | Pending decision PD-14 |
-| FE-019 | Low | Payment window | Name, email and phone are not filled in the Razorpay window. | Pending decision PD-15 |
-| FE-020 | Low | Find lots (driver) | The map shows fixed, made-up markers. | Pending decision PD-16 |
+| FE-018 | Medium | Manager pages | A manager who acts on another manager's lot is logged out. | Fixed |
+| FE-019 | Low | Payment window | Name, email and phone are not filled in the Razorpay window. | Fixed |
+| FE-020 | Low | Find lots (driver) | The map shows fixed, made-up markers. | Fixed |
 
 ## Details
 
@@ -286,9 +286,10 @@ All fixes are merged into `develop`. The full unit test suite ran after every me
 - **Expected:** A "not allowed" message.
 - **Actual:** Session cleared, login page.
 - **Proposed solution:** Depends on the API contract.
-- **Fix status:** Pending decision PD-14
-- **Automated verification:** Not applicable yet
-- **Branch:** None
+- **Fix status:** Fixed. Decision PD-14: 1. Answer 403 for "not the owner".
+- **What changed:** ParkingLot, Spot, Vehicle and Booking answer 403. 401 now only means that the login is missing or expired.
+- **Automated verification:** Passed. All unit tests ran on the branch, and again with all branches together. Not live tested.
+- **Branch:** `fix/not-owner-forbidden`, `fix/lot-form-rules`
 
 ### FE-019: Name, email and phone are not filled in the Razorpay window.
 
@@ -300,9 +301,10 @@ All fixes are merged into `develop`. The full unit test suite ran after every me
 - **Expected:** To be decided.
 - **Actual:** The driver types them again.
 - **Proposed solution:** Depends on whether the data may be shared.
-- **Fix status:** Pending decision PD-15
-- **Automated verification:** Not applicable yet
-- **Branch:** None
+- **Fix status:** Fixed. Decision PD-15: 1. Fill name, email and phone.
+- **What changed:** The Razorpay form is filled in, and the page says so before the driver pays. Your privacy text should mention it too.
+- **Automated verification:** Passed. All unit tests ran on the branch, and again with all branches together. Not live tested.
+- **Branch:** `feat/payment-prefill`
 
 ### FE-020: The map shows fixed, made-up markers.
 
@@ -314,9 +316,10 @@ All fixes are merged into `develop`. The full unit test suite ran after every me
 - **Expected:** To be decided.
 - **Actual:** Markers do not match real lots.
 - **Proposed solution:** Depends on the map design.
-- **Fix status:** Pending decision PD-16
-- **Automated verification:** Not applicable yet
-- **Branch:** None
+- **Fix status:** Fixed. Decision PD-16: 2. Remove the map area until then.
+- **What changed:** Nearby lots use the full page. A real map needs a provider and a key, and stays open as a new feature.
+- **Automated verification:** Passed. All unit tests ran on the branch, and again with all branches together. Not live tested.
+- **Branch:** `fix/remove-mock-map`
 
 ## Checked and not counted as bugs
 
