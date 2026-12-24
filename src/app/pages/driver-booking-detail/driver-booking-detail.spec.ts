@@ -448,6 +448,35 @@ describe('DriverBookingDetail', () => {
       expect(el.querySelector('[role="alert"]')?.textContent).toContain('can no longer be completed');
     });
 
+    it('shows Cancelled on its own once the server cancels the unpaid booking', async () => {
+      await setup();
+      bookingResult = () => of(envelope(booking('Cancelled', { cancelReason: 'PaymentTimeout' })));
+      paymentResult = () => of(envelope(payment('Voided')));
+      await flush(10_000);
+
+      expect(dueRow()).toBeNull();
+      expect(buttonLabels()).toEqual(['Book again']);
+      const calls = count('/api/bookings/bk-1');
+      await flush(30_000);
+      expect(count('/api/bookings/bk-1')).toBe(calls);
+    });
+
+    it('does not refresh under an open cancel dialog', async () => {
+      await setup();
+      const calls = count('/api/bookings/bk-1');
+      (find('button', 'Cancel booking') as HTMLButtonElement).click();
+      await flush(30_000);
+      expect(count('/api/bookings/bk-1')).toBe(calls);
+      expect(dialog()).not.toBeNull();
+    });
+
+    it('leaves no timers after destroy while waiting for payment', async () => {
+      await setup();
+      expect(vi.getTimerCount()).toBeGreaterThan(0);
+      fixture.destroy();
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
     it('Cancel asks first, and keeping the booking sends nothing', async () => {
       await setup();
       (find('button', 'Cancel booking') as HTMLButtonElement).click();

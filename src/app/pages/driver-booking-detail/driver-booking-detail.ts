@@ -66,6 +66,8 @@ interface Row {
 
 const POLL_INTERVAL_MS = 2000;
 const POLL_LIMIT_MS = 60_000;
+/** How often a booking that waits for payment is re-read, so a timeout or a payment elsewhere shows up. */
+const PENDING_REFRESH_MS = 10_000;
 const REFUND_POLL_INTERVAL_MS = 3000;
 const REFUND_POLL_MAX = 10;
 const CANCEL_REASON = 'Cancelled by driver';
@@ -147,6 +149,7 @@ export class DriverBookingDetail implements OnInit {
 
   private pollTimer: ReturnType<typeof setTimeout> | null = null;
   private pollStartedAt = 0;
+  private pendingTimer: ReturnType<typeof setTimeout> | null = null;
   private refundTimer: ReturnType<typeof setTimeout> | null = null;
   private refundAttempts = 0;
   private inflight: Subscription | null = null;
@@ -369,6 +372,7 @@ export class DriverBookingDetail implements OnInit {
     this.loadState.set('ready');
     if (booking.status === 'Pending') {
       this.startCountdown();
+      this.schedulePendingRefresh();
     }
     this.loadLookups(booking);
   }
@@ -595,6 +599,43 @@ export class DriverBookingDetail implements OnInit {
     );
   }
 
+  /** Re-reads a Pending booking quietly until it moves on. Waits while the driver is paying or cancelling. */
+  private schedulePendingRefresh(): void {
+    if (this.status() !== 'Pending' || this.loadState() !== 'ready') return;
+    this.pendingTimer = setTimeout(() => {
+      this.pendingTimer = null;
+      if (this.busy()) {
+        this.schedulePendingRefresh();
+        return;
+      }
+      this.track(
+        this.bookingService.getBookingById(this.bookingId).subscribe({
+          next: (res) => this.afterPendingRefresh(res.data),
+          error: () => this.schedulePendingRefresh(),
+        }),
+      );
+    }, PENDING_REFRESH_MS);
+  }
+
+  private afterPendingRefresh(booking: BookingResponse | null): void {
+    if (!booking || booking.status === 'Pending' || this.busy()) {
+      this.schedulePendingRefresh();
+      return;
+    }
+    this.stopCountdown();
+    this.banner.set(null);
+    this.payNotice.set(null);
+    this.booking.set(booking);
+    this.announcement.set(`Booking status: ${bookingStatusLabel(booking.status)}.`);
+    this.loadLookups(booking);
+  }
+
+  private busy(): boolean {
+    return (
+      this.acting() || this.dialogOpen() || this.phase() !== 'idle' || this.payPhase() !== 'idle'
+    );
+  }
+
   /** Polls the booking every 2 seconds until its status moves on from `from`, for at most 60 seconds. */
   private startPolling(from: BookingResponse['status']): void {
     this.clearPollTimer();
@@ -689,6 +730,10 @@ export class DriverBookingDetail implements OnInit {
     this.destroyed = true;
     this.stopCountdown();
     this.clearPollTimer();
+    if (this.pendingTimer !== null) {
+      clearTimeout(this.pendingTimer);
+      this.pendingTimer = null;
+    }
     if (this.refundTimer !== null) {
       clearTimeout(this.refundTimer);
       this.refundTimer = null;
