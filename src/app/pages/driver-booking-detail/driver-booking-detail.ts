@@ -218,6 +218,9 @@ export class DriverBookingDetail implements OnInit {
         mono: !!vehicle,
       },
       { label: 'Start time', value: formatBookingTime(booking.startTime) },
+      ...(booking.paidUntil
+        ? [{ label: 'Paid until', value: formatBookingTime(booking.paidUntil) }]
+        : []),
       {
         label: 'Status',
         value:
@@ -226,6 +229,19 @@ export class DriverBookingDetail implements OnInit {
             : bookingStatusLabel(booking.status),
       },
     ];
+  });
+
+  /** The no-show rule, shown before it can surprise anyone; null when it does not apply. */
+  protected readonly noShowNote = computed(() => {
+    const booking = this.booking();
+    if (booking?.status === 'NoShow') {
+      return 'You did not check in during the time you paid for, so this booking ended and is not refunded.';
+    }
+    if (booking?.status !== 'Confirmed') return null;
+    const deadline = booking.paidUntil
+      ? formatBookingTime(booking.paidUntil)
+      : 'the end of the time you paid for';
+    return `Check in before ${deadline}. If you don't, the booking ends as a no-show and is not refunded.`;
   });
 
   protected readonly paymentView = computed(() => {

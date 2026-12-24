@@ -488,6 +488,30 @@ describe('DriverBookingReview', () => {
       expect(text()).toContain('Something went wrong. Please try again.');
     });
 
+    it('a 503 says what could not be checked and lets the driver try again', async () => {
+      const reason =
+        "We couldn't check this parking lot right now. Nothing was booked or charged. Please try again in a moment.";
+      let calls = 0;
+      createResponse = () => (++calls === 1 ? httpError(503, reason) : of(envelope(BOOKING)));
+      await create();
+
+      await clickPay();
+      const alert = el.querySelector('[role="alert"]')!;
+      expect(alert.textContent).toContain(reason);
+      expect(text()).not.toContain('Something went wrong');
+
+      alert.querySelector('button')!.click();
+      await flush();
+      expect(FakeCheckout.instances.length).toBe(1);
+      const keys = new Set((createBodies() as { idempotencyKey: string }[]).map((b) => b.idempotencyKey));
+      expect(keys.size).toBe(1);
+    });
+
+    it('states the no-show rule before the driver pays', async () => {
+      await create();
+      expect(el.querySelector('[data-no-show-note]')?.textContent).toContain('is not refunded');
+    });
+
     it('retries a still-processing 409 after 1s with the same key, up to 3 times, then fails', async () => {
       createResponse = () => httpError(409, 'A booking request with this idempotency key is already being processed.');
       await create();
