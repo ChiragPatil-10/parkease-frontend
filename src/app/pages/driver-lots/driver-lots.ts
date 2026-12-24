@@ -29,18 +29,6 @@ interface Coordinates {
   longitude: number;
 }
 
-interface MapMarkerPosition {
-  top: string;
-  left: string;
-}
-
-// Decorative placeholder only: not positioned from real coordinates (open design decision).
-const MAP_MARKERS: MapMarkerPosition[] = [
-  { top: '45%', left: '57%' },
-  { top: '63%', left: '41%' },
-  { top: '61%', left: '67%' },
-];
-
 @Component({
   selector: 'app-driver-lots',
   imports: [DriverNav, RouterLink, LoadRetry],
@@ -73,8 +61,6 @@ export class DriverLots implements OnInit {
   protected readonly searchLoading = signal(false);
   protected readonly searchError = signal<string | null>(null);
   protected readonly emptySearch = signal(false);
-
-  protected readonly mapMarkers = MAP_MARKERS;
 
   private coords: Coordinates | null = null;
   private nearbyRequestId = 0;
