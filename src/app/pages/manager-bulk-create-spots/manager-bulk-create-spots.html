@@ -55,17 +55,15 @@
                 />
 
                 <select
-                  [value]="row.floor"
                   (change)="updateRow($index, 'floor', $any($event.target).value)"
                   class="w-28 max-md:w-full rounded-lg border border-control px-3 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
                 >
                   @for (floor of floorOptions; track floor) {
-                    <option [value]="floor">{{ floor }}</option>
+                    <option [value]="floor" [selected]="floor === row.floor">{{ floor }}</option>
                   }
                 </select>
 
                 <select
-                  [value]="row.spotType"
                   (change)="updateRow($index, 'spotType', $any($event.target).value)"
                   [class]="
                     hasAttemptedSubmit() && rowErrorMessage($index)
@@ -74,12 +72,11 @@
                   "
                 >
                   @for (spotType of spotTypeOptions; track spotType) {
-                    <option [value]="spotType">{{ spotType }}</option>
+                    <option [value]="spotType" [selected]="spotType === row.spotType">{{ spotType }}</option>
                   }
                 </select>
 
                 <select
-                  [value]="row.vehicleType"
                   (change)="updateRow($index, 'vehicleType', $any($event.target).value)"
                   [class]="
                     hasAttemptedSubmit() && rowErrorMessage($index)
@@ -88,7 +85,7 @@
                   "
                 >
                   @for (vehicleType of vehicleTypeOptions; track vehicleType) {
-                    <option [value]="vehicleType">{{ vehicleType }}</option>
+                    <option [value]="vehicleType" [selected]="vehicleType === row.vehicleType">{{ vehicleType }}</option>
                   }
                 </select>
 
