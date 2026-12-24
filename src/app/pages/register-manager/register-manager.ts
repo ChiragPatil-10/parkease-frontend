@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { FormField, FormRoot, email, form, minLength, pattern, required } from '@angular/forms/signals';
 import { AuthService } from '../../services/auth.service';
+import { serverFieldErrors } from '../../shared/auth-form';
 import { ApiResponse } from '../../models/api-response.model';
 import { ManagerApplicationDto, RegisterManagerRequest } from '../../models/auth/auth.model';
 import { ManagerApplicationSubmittedState } from '../manager-application-submitted/manager-application-submitted';
@@ -104,6 +105,11 @@ export class RegisterManager {
       // The global 429 toast covers this; no inline error.
       if (err.status === 429) {
         return null;
+      }
+      // A 422 only says "Validation failed." at the top; the reason is in the field errors.
+      const fieldMessage = Object.values(serverFieldErrors(err))[0];
+      if (fieldMessage) {
+        return fieldMessage;
       }
       const body = err.error as ApiResponse<unknown> | null;
       if (body?.message) {

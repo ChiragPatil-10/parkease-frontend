@@ -46,7 +46,8 @@ type Notice =
   | 'verify-rate-limited'
   | 'verify-rejected'
   | 'verify-cancelled'
-  | 'verify-conflict';
+  | 'verify-conflict'
+  | 'refused';
 
 interface BookingDetail {
   label: string;
@@ -64,6 +65,8 @@ const CREATE_RETRY_DELAY_MS = 1000;
 const CREATE_MAX_RETRIES = 3;
 
 const PROCESSING_MESSAGE = /already being processed/i;
+/** 409 texts about the retry key itself. They mean nothing to a driver, so the generic error is shown. */
+const IDEMPOTENCY_MESSAGE = /idempotency/i;
 const SPOT_UNAVAILABLE_MESSAGE = /spot is not available/i;
 const CANCELLED_MESSAGE = /cancel/i;
 
@@ -509,6 +512,13 @@ export class DriverBookingReview implements OnInit, OnDestroy {
     if (isHttpStatus(err, 409) && SPOT_UNAVAILABLE_MESSAGE.test(serverMessage(err))) {
       this.running.set(false);
       this.view.set('spot-taken');
+      return;
+    }
+    const refusal = isHttpStatus(err, 409) ? serverMessage(err) : '';
+    if (refusal && !IDEMPOTENCY_MESSAGE.test(refusal)) {
+      // The server says why (lot closed, vehicle not active...); trying again would not help.
+      this.noticeMessage.set(refusal);
+      this.finish('refused');
       return;
     }
     this.finish('error');
