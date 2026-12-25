@@ -458,6 +458,12 @@ describe('DriverLots', () => {
       const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
       expect(text).toContain('0 LOTS IN NOWHERE');
       expect(text).toContain('No lots found for Nowhere');
+
+      const el = fixture.nativeElement as HTMLElement;
+      document.body.appendChild(el);
+      el.querySelector<HTMLButtonElement>('[data-no-lots] button')!.click();
+      expect(document.activeElement).toBe(el.querySelector('input'));
+      el.remove();
     });
 
     it('shows an error banner when the search fails', async () => {

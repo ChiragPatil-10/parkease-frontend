@@ -1,7 +1,7 @@
 import { Component, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NgTemplateOutlet } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ManagerNav } from '../../shared/components/manager-nav/manager-nav';
 import { AuthService } from '../../services/auth.service';
@@ -11,6 +11,7 @@ import { LotResponse } from '../../models/lot.model';
 import { SpotResponse, SpotStatus } from '../../models/spot.model';
 import { NETWORK_ERROR_MESSAGE, isNetworkError } from '../../shared/network-error';
 import { LoadRetry } from '../../shared/components/load-retry/load-retry';
+import { Skeleton } from '../../shared/components/skeleton/skeleton';
 
 function isHttpStatus(err: unknown, ...statuses: number[]): boolean {
   return err instanceof HttpErrorResponse && statuses.includes(err.status);
@@ -30,7 +31,7 @@ const SPOT_STATUS_META: Record<SpotStatus, SpotStatusMeta> = {
 
 @Component({
   selector: 'app-manager-spots',
-  imports: [ManagerNav, NgTemplateOutlet, LoadRetry],
+  imports: [ManagerNav, NgTemplateOutlet, LoadRetry, RouterLink, Skeleton],
   templateUrl: './manager-spots.html',
   styleUrl: './manager-spots.css',
   host: { '(document:keydown.escape)': 'onEscape()' },

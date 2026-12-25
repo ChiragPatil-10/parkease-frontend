@@ -2,7 +2,11 @@
   <div class="w-full max-w-120">
     @switch (view()) {
       @case ('loading') {
-        <p class="text-sm text-muted">Loading booking…</p>
+        <app-skeleton
+          label="Loading booking…"
+          [count]="1"
+          box="min-h-120 rounded-2xl border border-border bg-card p-8"
+        />
       }
       @case ('bad-link') {
         <p

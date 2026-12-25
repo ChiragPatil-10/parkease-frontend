@@ -14,6 +14,7 @@ import { VehicleResponse } from '../../models/vehicle/vehicle.model';
 import { formatPlate, vehicleName } from '../driver-my-vehicles/vehicle-format';
 import { formatCity } from '../../shared/city-format';
 import { LoadRetry } from '../../shared/components/load-retry/load-retry';
+import { Skeleton } from '../../shared/components/skeleton/skeleton';
 
 interface VehicleTypeOption {
   label: string;
@@ -80,11 +81,12 @@ export function formatStartTime(now: Date): string {
 
 @Component({
   selector: 'app-driver-lot-detail',
-  imports: [DriverNav, RouterLink, LoadRetry],
+  imports: [DriverNav, RouterLink, LoadRetry, Skeleton],
   templateUrl: './driver-lot-detail.html',
   styleUrl: './driver-lot-detail.css',
 })
 export class DriverLotDetail implements OnInit {
+  protected readonly skeletonSpots = Array.from({ length: 12 }, (_, i) => i);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);

@@ -428,6 +428,8 @@ describe('ManagerSpots', () => {
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain("You don't have any lots yet.");
+    const link = (fixture.nativeElement as HTMLElement).querySelector('[data-no-lots] a');
+    expect(link?.getAttribute('href')).toBe('/manager/lots/new');
   });
 
   describe('menus', () => {

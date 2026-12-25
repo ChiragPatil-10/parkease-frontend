@@ -20,6 +20,7 @@ import { DeleteVehicleDialog } from './delete-vehicle-dialog/delete-vehicle-dial
 import { backendMessage, genericErrorMessage, isRateLimited } from './vehicle-errors';
 import { formatPlate, parseReturnTo, vehicleDetail, vehicleName } from './vehicle-format';
 import { LoadRetry } from '../../shared/components/load-retry/load-retry';
+import { Skeleton } from '../../shared/components/skeleton/skeleton';
 
 const SESSION_EXPIRED_MESSAGE = 'Your session has expired. Please log in again.';
 const ACTIVE_BOOKING_REFUSAL =
@@ -27,7 +28,7 @@ const ACTIVE_BOOKING_REFUSAL =
 
 @Component({
   selector: 'app-driver-my-vehicles',
-  imports: [DriverNav, RouterLink, AddVehicleModal, DeleteVehicleDialog, LoadRetry],
+  imports: [DriverNav, RouterLink, AddVehicleModal, DeleteVehicleDialog, LoadRetry, Skeleton],
   templateUrl: './driver-my-vehicles.html',
   styleUrl: './driver-my-vehicles.css',
 })
