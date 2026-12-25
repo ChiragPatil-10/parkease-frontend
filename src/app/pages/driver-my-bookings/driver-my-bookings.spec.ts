@@ -43,7 +43,8 @@ describe('DriverMyBookings', () => {
   let router: Router;
   let auth: AuthService;
 
-  let listResult: () => Observable<unknown>;
+  let listResult: (page: number) => Observable<unknown>;
+  let pages: { page: number; pageSize: number }[];
   let byId: Record<string, () => Observable<unknown>>;
   let lotResult: (id: string) => Observable<unknown>;
   let spotResult: (id: string) => Observable<unknown>;
@@ -78,9 +79,12 @@ describe('DriverMyBookings', () => {
         {
           provide: ApiService,
           useValue: {
-            get: (path: string) => {
+            get: (path: string, params?: { page: number; pageSize: number }) => {
               gets.push(path);
-              if (path === '/api/bookings/my') return listResult();
+              if (path === '/api/bookings/my') {
+                pages.push(params!);
+                return listResult(params!.page);
+              }
               if (path === '/api/vehicles/my') return vehiclesResult();
               if (path.startsWith('/api/v1/lots/')) return lotResult(path.split('/').pop()!);
               if (path.startsWith('/api/v1/spots/')) return spotResult(path.split('/').pop()!);
@@ -106,7 +110,8 @@ describe('DriverMyBookings', () => {
   }
 
   function respondWith(...bookings: ReturnType<typeof booking>[]) {
-    listResult = () => of(envelope(bookings));
+    // The API sends 10 at a time.
+    listResult = (page) => of(envelope(bookings.slice((page - 1) * 10, page * 10)));
     byId = Object.fromEntries(bookings.map((b) => [b.bookingId, () => of(envelope(b))]));
   }
 
@@ -114,6 +119,7 @@ describe('DriverMyBookings', () => {
     vi.useFakeTimers();
     vi.setSystemTime(NOW);
     gets = [];
+    pages = [];
     posts = [];
     byId = {};
     respondWith(booking('1', 'Confirmed'));
@@ -772,6 +778,7 @@ describe('DriverMyBookings', () => {
     it('reveals 10 at a time and announces it', async () => {
       await setup();
       expect(rows().length).toBe(10);
+      expect(pages).toEqual([{ page: 1, pageSize: 10 }]);
       const button = find(el, 'button', 'Show more') as HTMLButtonElement;
       button.click();
       await flush();
@@ -781,11 +788,62 @@ describe('DriverMyBookings', () => {
       button.click();
       await flush();
       expect(rows().length).toBe(25);
+      expect(status()).toContain('5 more bookings shown.');
+      expect(pages.map((p) => p.page)).toEqual([1, 2, 3]);
+      expect(document.activeElement?.closest('[data-booking]')?.getAttribute('data-booking')).toBe('21');
       expect(find(el, 'button', 'Show more')).toBeUndefined();
     });
 
-    it('has no button for 10 bookings or fewer', async () => {
-      respondWith(...Array.from({ length: 10 }, (_, i) => booking(`${i + 1}`, 'Completed')));
+    it('sends one request on a double click and skips rows that come twice', async () => {
+      await setup();
+      const second = new Subject<unknown>();
+      listResult = () => second;
+      const button = find(el, 'button', 'Show more') as HTMLButtonElement;
+      button.click();
+      button.click();
+      await flush();
+      expect(pages.length).toBe(2);
+      expect(text(button)).toContain('Loading');
+      second.next(envelope([booking('10', 'Completed'), booking('11', 'Completed')]));
+      second.complete();
+      await flush();
+      expect(rows().length).toBe(11);
+      expect(status()).toContain('1 more booking shown.');
+    });
+
+    it('keeps the rows and tries the same page again after a failure', async () => {
+      await setup();
+      const all = listResult;
+      listResult = () => httpError(500);
+      const button = find(el, 'button', 'Show more') as HTMLButtonElement;
+      button.click();
+      await flush();
+      expect(rows().length).toBe(10);
+      expect(text()).toContain('Could not load more.');
+      listResult = all;
+      button.click();
+      await flush();
+      expect(rows().length).toBe(20);
+      expect(text()).not.toContain('Could not load more.');
+      expect(pages.map((p) => p.page)).toEqual([1, 2, 2]);
+    });
+
+    it('a 429 adds no message and a 401 ends the session', async () => {
+      await setup();
+      listResult = () => httpError(429);
+      const button = find(el, 'button', 'Show more') as HTMLButtonElement;
+      button.click();
+      await flush();
+      expect(text()).not.toContain('Could not load more.');
+      listResult = () => httpError(401);
+      button.click();
+      await flush();
+      expect(auth.clearSession).toHaveBeenCalled();
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/login');
+    });
+
+    it('has no button for fewer than 10 bookings', async () => {
+      respondWith(...Array.from({ length: 9 }, (_, i) => booking(`${i + 1}`, 'Completed')));
       await setup();
       expect(find(el, 'button', 'Show more')).toBeUndefined();
     });

@@ -195,10 +195,14 @@
           <button
             type="button"
             (click)="showMore()"
+            [attr.aria-disabled]="loadingMore()"
             class="mt-4 min-h-11 cursor-pointer rounded-lg border border-border bg-card px-5 py-2.5 text-sm text-ink transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
-            Show more
+            {{ loadingMore() ? 'Loading...' : 'Show more' }}
           </button>
+        }
+        @if (moreError()) {
+          <p role="alert" class="mt-2 text-sm text-red-700">Could not load more. Please try again.</p>
         }
       </main>
     }
