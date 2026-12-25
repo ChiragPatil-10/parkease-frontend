@@ -69,3 +69,20 @@ The booking page needs the **public** Razorpay key id. Without it the page shows
 Only the public key id belongs here, never the key secret. The script refuses any value that is not shaped like `rzp_test_...` or `rzp_live_...`. The key id is embedded in the built JavaScript, so anyone who opens the app can read it; that is expected for a public key id.
 
 Run builds through the npm scripts. Calling `ng build` directly skips the generation step and fails if `environment.generated.ts` does not exist yet.
+
+## Address of the API
+
+| Build | Address |
+|---|---|
+| `npm start`, `npm test` | `http://localhost:5000`, from `src/environments/environment.ts` |
+| `npm run build` | `API_BASE_URL` from the environment or `.env`. Empty means the address of the website itself |
+
+Serve the website and the API from one address (see `deploy/nginx/parkease.conf` in the backend repository). The sign-in cookie is `SameSite=Strict`, so an API on another site cannot keep people signed in. A production build needs HTTPS.
+
+## Sign-in session
+
+The access token lives only in memory. The refresh token is a cookie that scripts cannot read, so after a reload the app asks for a new access token before the first page. `localStorage` holds only the id of the signed-in user, to know whether that is worth trying and to notice a sign-out in another tab. See [docs/api/changes-2026-12.md](docs/api/changes-2026-12.md).
+
+## Checks on GitHub
+
+`.github/workflows/ci.yml` builds, tests and scans the packages on every push. It deploys nothing.
