@@ -15,6 +15,7 @@ import { ApplicationStatus } from '../../models/auth/application-status.enum';
 import { LotResponse } from '../../models/lot.model';
 import { NETWORK_ERROR_MESSAGE, isNetworkError } from '../../shared/network-error';
 import { LoadRetry } from '../../shared/components/load-retry/load-retry';
+import { Skeleton } from '../../shared/components/skeleton/skeleton';
 
 type ApprovalSubTab = 'manager-applications' | 'lot-approvals';
 type LotActionKind = 'approve' | 'reject';
@@ -46,7 +47,7 @@ interface PendingReject {
 
 @Component({
   selector: 'app-admin-approval-queue',
-  imports: [AdminNav, PaginationControls, ConfirmDialog, LoadRetry],
+  imports: [AdminNav, PaginationControls, ConfirmDialog, LoadRetry, Skeleton],
   templateUrl: './admin-approval-queue.html',
   styleUrl: './admin-approval-queue.css',
 })

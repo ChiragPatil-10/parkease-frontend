@@ -5,6 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 import { submit } from '@angular/forms/signals';
 import { vi } from 'vitest';
 import { PROFILE_LOAD_FAILED_MESSAGE, Profile } from './profile';
+import { AuthService } from '../../services/auth.service';
 import { AUTH_API } from '../../constants/auth.constants';
 import { UserRole } from '../../models/auth/user-role.enum';
 import { ToastService } from '../../shared/components/toast/toast.service';
@@ -38,11 +39,11 @@ describe('Profile', () => {
 
   beforeEach(async () => {
     localStorage.clear();
-    storeSession(UserRole.Driver);
     await TestBed.configureTestingModule({
       imports: [Profile],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
+    storeSession(UserRole.Driver);
     httpMock = TestBed.inject(HttpTestingController);
     router = TestBed.inject(Router);
     toast = TestBed.inject(ToastService);
@@ -138,7 +139,9 @@ describe('Profile', () => {
         storeSession(role);
         const fixture = TestBed.createComponent(Profile);
         fixture.detectChanges();
-        TestBed.inject(HttpTestingController).expectOne(PROFILE_URL).flush(envelope({ ...USER, role }));
+        TestBed.inject(HttpTestingController)
+          .expectOne(PROFILE_URL)
+          .flush(envelope({ ...USER, role }));
         await fixture.whenStable();
         fixture.detectChanges();
         const el = fixture.nativeElement as HTMLElement;
@@ -178,14 +181,17 @@ describe('Profile', () => {
       expect(req.request.body).toEqual({ fullName: 'New Name', phone: '+91 11111 22222' });
       expect('profilePicUrl' in req.request.body).toBe(false);
       req.flush(
-        envelope({ ...USER, fullName: 'New Name', phone: '+91 11111 22222' }, 'Profile updated successfully.'),
+        envelope(
+          { ...USER, fullName: 'New Name', phone: '+91 11111 22222' },
+          'Profile updated successfully.',
+        ),
       );
       await done;
       fixture.detectChanges();
 
       expect(toast.visible()).toBe(true);
       expect(toast.message()).toBe('Profile updated.');
-      const stored = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY)!);
+      const stored = TestBed.inject(AuthService).getSession()!;
       expect(stored.user.fullName).toBe('New Name');
       expect(stored.user.phone).toBe('+91 11111 22222');
       expect(stored.accessToken).toBeTruthy();
@@ -303,9 +309,13 @@ describe('Profile', () => {
 
     it('uses the right autocomplete values and labelled toggles', async () => {
       const { el } = await create();
-      expect(el.querySelector('#old-password')?.getAttribute('autocomplete')).toBe('current-password');
+      expect(el.querySelector('#old-password')?.getAttribute('autocomplete')).toBe(
+        'current-password',
+      );
       expect(el.querySelector('#new-password')?.getAttribute('autocomplete')).toBe('new-password');
-      expect(el.querySelector('#confirm-password')?.getAttribute('autocomplete')).toBe('new-password');
+      expect(el.querySelector('#confirm-password')?.getAttribute('autocomplete')).toBe(
+        'new-password',
+      );
       expect(el.querySelector('#full-name')?.getAttribute('autocomplete')).toBe('name');
       expect(el.querySelector('#phone')?.getAttribute('autocomplete')).toBe('tel');
       for (const label of ['old-password', 'new-password', 'confirm-password']) {
@@ -338,7 +348,9 @@ describe('Profile', () => {
       expect(text(el, '[data-new-password-error]')).toBe('New password is required.');
 
       fill(component, fixture, 'OldPass123', 'Ab1');
-      expect(text(el, '[data-new-password-error]')).toBe('New password must be at least 8 characters.');
+      expect(text(el, '[data-new-password-error]')).toBe(
+        'New password must be at least 8 characters.',
+      );
 
       fill(component, fixture, 'OldPass123', 'alllowercase1');
       expect(text(el, '[data-new-password-error]')).toBe(
@@ -346,7 +358,9 @@ describe('Profile', () => {
       );
 
       fill(component, fixture, 'OldPass123', 'OldPass123');
-      expect(text(el, '[data-new-password-error]')).toBe('New password must differ from old password.');
+      expect(text(el, '[data-new-password-error]')).toBe(
+        'New password must differ from old password.',
+      );
 
       component.passwordForm.confirmPassword().markAsTouched();
       fill(component, fixture, 'OldPass123', 'NewPass123', 'Different123');
@@ -370,7 +384,7 @@ describe('Profile', () => {
 
       expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
       const logout = httpMock.expectOne(LOGOUT_URL);
-      expect(logout.request.body).toEqual({ refreshToken: 'refresh-1' });
+      expect(logout.request.body).toEqual({});
       logout.flush(envelope({}));
       expect(router.navigateByUrl).toHaveBeenCalledWith('/login', {
         state: { loginNotice: 'password-changed' },
@@ -384,10 +398,12 @@ describe('Profile', () => {
       const { fixture, component, el } = await create();
       fill(component, fixture);
       const done = submit(component.passwordForm);
-      httpMock.expectOne(PASSWORD_URL).flush(
-        { success: false, message: 'Old password is incorrect.', data: null, errors: null },
-        { status: 401, statusText: 'Unauthorized' },
-      );
+      httpMock
+        .expectOne(PASSWORD_URL)
+        .flush(
+          { success: false, message: 'Old password is incorrect.', data: null, errors: null },
+          { status: 401, statusText: 'Unauthorized' },
+        );
       await done;
       fixture.detectChanges();
 
@@ -427,7 +443,9 @@ describe('Profile', () => {
       await done;
       fixture.detectChanges();
       expect(text(el, '[data-old-password-error]')).toBe('Old password is required.');
-      expect(text(el, '[data-new-password-error]')).toBe('New password must differ from old password.');
+      expect(text(el, '[data-new-password-error]')).toBe(
+        'New password must differ from old password.',
+      );
     });
 
     it('shows a calm notice on a 429 and keeps the session', async () => {

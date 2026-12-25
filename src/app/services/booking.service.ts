@@ -18,9 +18,9 @@ export class BookingService {
     return this.api.post<BookingResponse>(BOOKING_API.create, request);
   }
 
-  /** All of the caller's bookings, newest first, no pagination. */
-  getMyBookings(): Observable<ApiResponse<BookingResponse[]>> {
-    return this.api.get<BookingResponse[]>(BOOKING_API.my);
+  /** One page of the caller's bookings, newest first. No total: exactly `pageSize` rows means there may be more. */
+  getMyBookings(page: number, pageSize: number): Observable<ApiResponse<BookingResponse[]>> {
+    return this.api.get<BookingResponse[]>(BOOKING_API.my, { page, pageSize });
   }
 
   getBookingById(bookingId: string): Observable<ApiResponse<BookingResponse>> {

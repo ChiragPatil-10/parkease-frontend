@@ -11,6 +11,7 @@ import {
   provideRouter,
 } from '@angular/router';
 import { UserRole } from './models/auth/user-role.enum';
+import { AuthService } from './services/auth.service';
 import { storeSession } from './testing/session';
 
 describe('app routes', () => {
@@ -83,7 +84,7 @@ describe('app routes', () => {
         storeSession(role);
         expect(runAll('profile')).toBe(true);
       }
-      localStorage.clear();
+      TestBed.inject(AuthService).clearSession();
       expect(router.serializeUrl(runAll('profile') as UrlTree)).toBe('/login');
     });
   });
@@ -159,7 +160,11 @@ describe('app routes', () => {
 
         if (access === 'driver' || access === 'manager' || access === 'admin') {
           it('lets only the right role through', () => {
-            const roles = { driver: UserRole.Driver, manager: UserRole.Manager, admin: UserRole.Admin };
+            const roles = {
+              driver: UserRole.Driver,
+              manager: UserRole.Manager,
+              admin: UserRole.Admin,
+            };
             const own = roles[access];
             storeSession(own);
             expect(runAll(path)).toBe(true);
@@ -168,7 +173,7 @@ describe('app routes', () => {
               storeSession(other);
               expect(router.serializeUrl(runAll(path) as UrlTree)).toBe('/403');
             }
-            localStorage.clear();
+            TestBed.inject(AuthService).clearSession();
             expect(router.serializeUrl(runAll(path) as UrlTree)).toBe('/login');
           });
         }

@@ -13,6 +13,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { Observable, Subject, Subscription, catchError, map, mergeMap, of, tap } from 'rxjs';
+import { MY_BOOKINGS_PAGE_SIZE } from '../../constants/booking.constants';
 import { BookingResponse } from '../../models/booking.model';
 import { AuthService } from '../../services/auth.service';
 import { BookingService } from '../../services/booking.service';
@@ -39,7 +40,6 @@ interface Poll {
   startedAt: number;
 }
 
-const PAGE_SIZE = 10;
 const LOOKUP_CONCURRENCY = 4;
 const POLL_INTERVAL_MS = 2000;
 const POLL_LIMIT_MS = 60_000;
@@ -93,7 +93,10 @@ export class DriverMyBookings implements OnInit {
 
   protected readonly view = signal<View>('loading');
   protected readonly bookings = signal<BookingResponse[]>([]);
-  protected readonly visibleCount = signal(PAGE_SIZE);
+  /** True while the last page came back full. */
+  protected readonly hasMore = signal(false);
+  protected readonly loadingMore = signal(false);
+  protected readonly moreError = signal(false);
   protected readonly rowUi = signal<Record<string, RowUi>>({});
   protected readonly banner = signal<string | null>(null);
   protected readonly announcement = signal('');
@@ -112,11 +115,8 @@ export class DriverMyBookings implements OnInit {
   protected readonly actionClasses = ACTION_CLASSES;
   protected readonly phaseText = PHASE_TEXT;
 
-  protected readonly visibleBookings = computed(() => this.bookings().slice(0, this.visibleCount()));
-  protected readonly hasMore = computed(() => this.bookings().length > this.visibleCount());
-
   protected readonly rows = computed(() =>
-    this.visibleBookings().map((booking) => {
+    this.bookings().map((booking) => {
       const plate = booking.plateNumber ?? this.plates()[booking.vehicleId] ?? null;
       return {
         booking,
@@ -138,6 +138,7 @@ export class DriverMyBookings implements OnInit {
       : 'This booking will be cancelled.';
   });
 
+  private page = 1;
   private inflight: Subscription | null = null;
   private readonly background = new Set<Subscription>();
   private readonly polls = new Map<string, Poll>();
@@ -166,13 +167,16 @@ export class DriverMyBookings implements OnInit {
     this.inflight?.unsubscribe();
     this.rowUi.set({});
     this.banner.set(null);
+    this.loadingMore.set(false);
+    this.moreError.set(false);
     this.view.set('loading');
     this.announcement.set('Loading bookings.');
-    this.inflight = this.bookingService.getMyBookings().subscribe({
+    this.inflight = this.bookingService.getMyBookings(1, MY_BOOKINGS_PAGE_SIZE).subscribe({
       next: (res) => {
         const list = res.data ?? [];
         this.bookings.set(list);
-        this.visibleCount.set(PAGE_SIZE);
+        this.page = 1;
+        this.hasMore.set(list.length === MY_BOOKINGS_PAGE_SIZE);
         this.view.set(list.length > 0 ? 'list' : 'empty');
         this.announcement.set('');
         this.requestLookups();
@@ -194,16 +198,44 @@ export class DriverMyBookings implements OnInit {
     });
   }
 
+  /** Next page, appended. The rows already on screen stay when it fails; the button tries the same page again. */
   protected showMore(): void {
-    const firstNew = this.visibleBookings().length;
-    this.visibleCount.update((n) => n + PAGE_SIZE);
-    this.announcement.set('10 more bookings shown.');
-    this.requestLookups();
-    if (!this.hasMore()) {
-      // The button disappears with the last page; keep focus in the list.
-      const id = this.bookings()[firstNew]?.bookingId;
-      if (id) this.focusRow(id);
-    }
+    if (this.loadingMore() || !this.hasMore()) return;
+    this.loadingMore.set(true);
+    this.moreError.set(false);
+    const next = this.page + 1;
+    this.inflight = this.bookingService.getMyBookings(next, MY_BOOKINGS_PAGE_SIZE).subscribe({
+      next: (res) => {
+        const list = res.data ?? [];
+        // A booking made meanwhile shifts the pages, so the last rows can come again.
+        const known = new Set(this.bookings().map((b) => b.bookingId));
+        const added = list.filter((b) => !known.has(b.bookingId));
+        this.page = next;
+        this.bookings.update((current) => [...current, ...added]);
+        this.hasMore.set(list.length === MY_BOOKINGS_PAGE_SIZE);
+        this.loadingMore.set(false);
+        this.announcement.set(
+          added.length === 0
+            ? 'No more bookings.'
+            : `${added.length} more ${added.length === 1 ? 'booking' : 'bookings'} shown.`,
+        );
+        this.requestLookups();
+        if (!this.hasMore()) {
+          // The button disappears with the last page; keep focus in the list.
+          const id = (added[0] ?? this.bookings().at(-1))?.bookingId;
+          if (id) this.focusRow(id);
+        }
+      },
+      error: (err: unknown) => {
+        this.loadingMore.set(false);
+        if (isHttpStatus(err, 401)) {
+          this.expireSession();
+          return;
+        }
+        // The toast explains a 429.
+        this.moreError.set(!isHttpStatus(err, 429));
+      },
+    });
   }
 
   protected checkIn(booking: BookingResponse): void {
@@ -415,7 +447,7 @@ export class DriverMyBookings implements OnInit {
    */
   private requestLookups(): void {
     let needPlate = false;
-    for (const booking of this.visibleBookings()) {
+    for (const booking of this.bookings()) {
       if (!booking.lotName && !this.requestedLots.has(booking.lotId)) {
         this.requestedLots.add(booking.lotId);
         this.queueLookup(

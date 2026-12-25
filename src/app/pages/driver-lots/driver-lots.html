@@ -2,16 +2,24 @@
   <app-driver-nav activeTab="search-lots" />
 
   @if (resolvingPermission()) {
-    <p class="px-4 py-6 text-sm text-muted sm:px-8">Checking location access…</p>
+    <main class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8">
+      <app-skeleton label="Checking location access…" layout="grid grid-cols-1 gap-4 lg:grid-cols-2" />
+    </main>
   } @else if (locationGranted()) {
     <!-- STATE A - location granted: nearest lots. No map until real lot positions can be drawn on one. -->
     <main data-results class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8">
       <p class="text-xs font-semibold tracking-wide text-muted">
         NEAR YOU · WITHIN {{ selectedRadius() }}KM
       </p>
-      <h1 class="mt-1 text-2xl font-bold text-ink">{{ nearbyLots().length }} open {{ nearbyLots().length === 1 ? 'lot' : 'lots' }} nearby</h1>
+      <h1 class="mt-1 text-2xl font-bold text-ink">
+        @if (nearbyLoading()) {
+          Open lots nearby
+        } @else {
+          {{ nearbyLots().length }} open {{ nearbyLots().length === 1 ? 'lot' : 'lots' }} nearby
+        }
+      </h1>
 
-      <div class="mt-4 flex items-center gap-2 border-b border-border pb-4">
+      <div class="mt-4 flex flex-wrap items-center gap-2 border-b border-border pb-4">
         @for (radius of radiusOptions; track radius) {
           <button
             type="button"
@@ -43,7 +51,13 @@
 
       <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         @if (nearbyLoading()) {
-          <p class="text-sm text-muted">Loading nearby lots…</p>
+          <app-skeleton
+            class="lg:col-span-2"
+            label="Loading nearby lots…"
+            [count]="4"
+            layout="grid grid-cols-1 gap-4 lg:grid-cols-2"
+            box="min-h-28 rounded-xl border border-border bg-card p-5"
+          />
         } @else if (!nearbyError() && !nearbyRateLimited() && nearbyLots().length === 0) {
           <p class="text-sm text-muted">
             No open lots within {{ selectedRadius() }}km. Try a larger radius.
@@ -120,12 +134,13 @@
 
       <div class="mt-4 flex items-center gap-3">
         <input
+          #cityField
           type="text"
           placeholder="Search by city - e.g. Bengaluru"
           [value]="cityInput()"
           (input)="onCityInput($event)"
           (keydown.enter)="search()"
-          class="flex-1 rounded-lg border border-control bg-card px-4 py-2.5 text-sm text-ink placeholder:text-muted focus:outline-none"
+          class="min-w-0 flex-1 rounded-lg border border-control bg-card px-4 py-2.5 text-sm text-ink placeholder:text-muted focus:outline-none"
         />
         <button
           type="button"
@@ -151,7 +166,11 @@
       }
 
       @if (searchLoading()) {
-        <p class="mt-6 text-sm text-muted">Searching lots…</p>
+        <app-skeleton
+          class="mt-14"
+          label="Searching lots…"
+          layout="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        />
       } @else if (searchedCity() === null) {
         <p class="mt-6 text-sm text-muted">Search a city to see lots</p>
       } @else {
@@ -160,7 +179,20 @@
         </p>
 
         @if (cityLots().length === 0) {
-          <p class="mt-4 text-sm text-muted">No lots found for {{ searchedCity() }}.</p>
+          <div
+            class="mt-4 flex flex-col items-center gap-2 rounded-xl border border-dashed border-border px-4 py-12 text-center"
+            data-no-lots
+          >
+            <p class="text-sm font-semibold text-ink">No lots found for {{ searchedCity() }}.</p>
+            <p class="text-sm text-muted">Check the spelling, or try a larger city nearby.</p>
+            <button
+              type="button"
+              (click)="cityField.focus(); cityField.select()"
+              class="mt-2 min-h-11 cursor-pointer rounded-lg border border-border bg-card px-5 py-2.5 text-sm text-ink transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              Search another city
+            </button>
+          </div>
         } @else {
           <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             @for (lot of cityLots(); track lot.lotId) {

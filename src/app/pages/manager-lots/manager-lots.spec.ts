@@ -1,37 +1,20 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router, provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 import { ManagerLots } from './manager-lots';
 import { PARKINGLOT_API } from '../../constants/parkinglot.constants';
 import { UserRole } from '../../models/auth/user-role.enum';
 import { environment } from '../../../environments/environment';
+import { SESSION_STORAGE_KEY, storeSession } from '../../testing/session';
 import { ToastService } from '../../shared/components/toast/toast.service';
 
-const SESSION_STORAGE_KEY = 'parkease.session';
 const MANAGER_ID = 'mgr-1';
 const LOTS_URL = `${environment.apiBaseUrl}${PARKINGLOT_API.byManager(MANAGER_ID)}`;
 
 function storeManagerSession(): void {
-  localStorage.setItem(
-    SESSION_STORAGE_KEY,
-    JSON.stringify({
-      accessToken: 'token',
-      refreshToken: 'refresh',
-      expiresAt: '2099-01-01T00:00:00Z',
-      user: {
-        userId: MANAGER_ID,
-        fullName: 'Bob Manager',
-        email: 'bob@example.com',
-        role: UserRole.Manager,
-        profilePicUrl: null,
-      },
-    }),
-  );
+  storeSession(UserRole.Manager, 'token', MANAGER_ID);
 }
 
 const OPEN_LOT = {
@@ -84,16 +67,12 @@ describe('ManagerLots', () => {
 
   beforeEach(async () => {
     localStorage.clear();
-    storeManagerSession();
 
     await TestBed.configureTestingModule({
       imports: [ManagerLots],
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        provideRouter([]),
-      ],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
+    storeManagerSession();
 
     httpMock = TestBed.inject(HttpTestingController);
     router = TestBed.inject(Router);
@@ -134,11 +113,15 @@ describe('ManagerLots', () => {
   it('lets the lot actions wrap inside the card on phones', async () => {
     const { fixture } = createFixture();
     fixture.detectChanges();
-    httpMock.expectOne(LOTS_URL).flush({ success: true, message: null, data: [OPEN_LOT], errors: null });
+    httpMock
+      .expectOne(LOTS_URL)
+      .flush({ success: true, message: null, data: [OPEN_LOT], errors: null });
     await Promise.resolve();
     fixture.detectChanges();
 
-    const actions = (fixture.nativeElement as HTMLElement).querySelector('[data-state-pill]')!.parentElement!;
+    const actions = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-state-pill]',
+    )!.parentElement!;
     expect(actions.classList).toContain('flex-wrap');
     expect(actions.classList).toContain('sm:shrink-0');
     expect(actions.classList).not.toContain('shrink-0');
@@ -169,7 +152,9 @@ describe('ManagerLots', () => {
   it('makes exactly one lots request on load', async () => {
     const { fixture } = createFixture();
     fixture.detectChanges();
-    httpMock.expectOne(LOTS_URL).flush({ success: true, message: null, data: [OPEN_LOT], errors: null });
+    httpMock
+      .expectOne(LOTS_URL)
+      .flush({ success: true, message: null, data: [OPEN_LOT], errors: null });
     await Promise.resolve();
     fixture.detectChanges();
     await fixture.whenStable();
@@ -295,7 +280,9 @@ describe('ManagerLots', () => {
   it('renders Add new lot and per-lot Edit links pointing at the stub routes', async () => {
     const { fixture } = createFixture();
     fixture.detectChanges();
-    httpMock.expectOne(LOTS_URL).flush({ success: true, message: null, data: [OPEN_LOT], errors: null });
+    httpMock
+      .expectOne(LOTS_URL)
+      .flush({ success: true, message: null, data: [OPEN_LOT], errors: null });
     await Promise.resolve();
     fixture.detectChanges();
 
@@ -321,10 +308,14 @@ describe('ManagerLots', () => {
     const { fixture, component } = createFixture();
     fixture.detectChanges();
 
-    httpMock.expectOne(LOTS_URL).error(new TypeError('Failed to fetch') as unknown as ProgressEvent);
+    httpMock
+      .expectOne(LOTS_URL)
+      .error(new TypeError('Failed to fetch') as unknown as ProgressEvent);
     await Promise.resolve();
 
-    expect(component.error()).toBe("Couldn't reach the server. Check your connection and try again.");
+    expect(component.error()).toBe(
+      "Couldn't reach the server. Check your connection and try again.",
+    );
   });
 
   async function loadWith(lots: unknown[]) {

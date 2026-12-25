@@ -9,7 +9,12 @@ import { AUTH_API } from '../../constants/auth.constants';
 import { UserRole } from '../../models/auth/user-role.enum';
 import { UserSummaryDto } from '../../models/auth/user-summary.model';
 import { storeSession } from '../../testing/session';
-import { AdminUsers, GENERIC_ERROR_MESSAGE, USER_GONE_MESSAGE, parsePageParam } from './admin-users';
+import {
+  AdminUsers,
+  GENERIC_ERROR_MESSAGE,
+  USER_GONE_MESSAGE,
+  parsePageParam,
+} from './admin-users';
 
 const USERS_URL = `${environment.apiBaseUrl}${AUTH_API.users}`;
 const suspendUrl = (id: string) => `${environment.apiBaseUrl}${AUTH_API.suspendUser(id)}`;
@@ -27,12 +32,35 @@ const user = (over: Partial<UserSummaryDto>): UserSummaryDto => ({
 });
 
 const JORDAN = user({ userId: 'u-1', fullName: 'Jordan Lee', email: 'jordan.lee@example.com' });
-const PRIYA = user({ userId: 'u-2', fullName: 'Priya Shah', role: UserRole.Manager, createdAt: '2026-03-03T09:30:00Z' });
-const ANKIT = user({ userId: 'u-3', fullName: 'Ankit Verma', isActive: false, status: 'Suspended', createdAt: '2026-01-28T09:30:00Z' });
+const PRIYA = user({
+  userId: 'u-2',
+  fullName: 'Priya Shah',
+  role: UserRole.Manager,
+  createdAt: '2026-03-03T09:30:00Z',
+});
+const ANKIT = user({
+  userId: 'u-3',
+  fullName: 'Ankit Verma',
+  isActive: false,
+  status: 'Suspended',
+  createdAt: '2026-01-28T09:30:00Z',
+});
 const SELF = user({ userId: '1', fullName: 'Asha Admin', role: UserRole.Admin });
 const OTHER_ADMIN = user({ userId: 'u-5', fullName: 'Second Admin', role: UserRole.Admin });
-const PENDING = user({ userId: 'u-6', fullName: 'Tara Mehta', role: UserRole.Manager, isActive: false, status: 'PendingApproval' });
-const REJECTED = user({ userId: 'u-7', fullName: 'Sameer Dutta', role: UserRole.Manager, isActive: false, status: 'Rejected' });
+const PENDING = user({
+  userId: 'u-6',
+  fullName: 'Tara Mehta',
+  role: UserRole.Manager,
+  isActive: false,
+  status: 'PendingApproval',
+});
+const REJECTED = user({
+  userId: 'u-7',
+  fullName: 'Sameer Dutta',
+  role: UserRole.Manager,
+  isActive: false,
+  status: 'Rejected',
+});
 const UNKNOWN = user({ userId: 'u-8', fullName: 'Mystery Person', status: 'Banned' });
 const LONG = user({
   userId: 'u-9',
@@ -62,14 +90,17 @@ describe('AdminUsers', () => {
   let httpMock: HttpTestingController;
   let router: Router;
 
-  async function setup(query: Record<string, string> = {}, firstResponse: object | false = paged(ALL)) {
+  async function setup(
+    query: Record<string, string> = {},
+    firstResponse: object | false = paged(ALL),
+  ) {
     TestBed.resetTestingModule();
     localStorage.clear();
-    storeSession(UserRole.Admin);
     await TestBed.configureTestingModule({
       imports: [AdminUsers],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
+    storeSession(UserRole.Admin);
     httpMock = TestBed.inject(HttpTestingController);
     router = TestBed.inject(Router);
     vi.spyOn(router, 'navigate').mockResolvedValue(true);
@@ -82,9 +113,7 @@ describe('AdminUsers', () => {
     el = fixture.nativeElement;
     fixture.detectChanges();
     if (firstResponse !== false) {
-      httpMock
-        .expectOne((r) => r.url === USERS_URL)
-        .flush(firstResponse);
+      httpMock.expectOne((r) => r.url === USERS_URL).flush(firstResponse);
       await fixture.whenStable();
       fixture.detectChanges();
     }
@@ -94,15 +123,16 @@ describe('AdminUsers', () => {
 
   const tableRows = () => Array.from(el.querySelectorAll<HTMLElement>('tbody tr[data-row]'));
   const rowFor = (name: string) => tableRows().find((r) => r.textContent?.includes(name))!;
-  const buttonIn = (row: HTMLElement) => row.querySelector<HTMLButtonElement>('button[data-action]');
+  const buttonIn = (row: HTMLElement) =>
+    row.querySelector<HTMLButtonElement>('button[data-action]');
   const pager = () => el.querySelector('app-pagination-controls')!;
   const pagerButton = (label: string) =>
     Array.from(pager().querySelectorAll('button')).find((b) => b.textContent?.trim() === label)!;
 
   function confirmDialog() {
-    const confirm = Array.from(el.querySelectorAll<HTMLButtonElement>('app-confirm-dialog button')).find(
-      (b) => b.textContent?.trim() !== 'Cancel',
-    )!;
+    const confirm = Array.from(
+      el.querySelectorAll<HTMLButtonElement>('app-confirm-dialog button'),
+    ).find((b) => b.textContent?.trim() !== 'Cancel')!;
     confirm.click();
     fixture.detectChanges();
   }
@@ -139,9 +169,9 @@ describe('AdminUsers', () => {
       const h1 = el.querySelector('h1')!;
       expect(h1.textContent?.trim()).toBe('Users');
       expect(h1.classList.contains('font-display')).toBe(true);
-      expect(Array.from(el.querySelectorAll('thead th')).map((th) => th.textContent?.trim())).toEqual([
-        'Name', 'Email', 'Role', 'Status', 'Joined', 'Actions',
-      ]);
+      expect(
+        Array.from(el.querySelectorAll('thead th')).map((th) => th.textContent?.trim()),
+      ).toEqual(['Name', 'Email', 'Role', 'Status', 'Joined', 'Actions']);
       expect(el.querySelector('app-admin-nav a.font-semibold')?.textContent?.trim()).toBe('Users');
       expect(el.querySelectorAll('ul[data-cards] > li').length).toBe(ALL.length);
     });
@@ -198,7 +228,13 @@ describe('AdminUsers', () => {
 
     it('offers nothing for admins, the signed-in admin, pending, rejected and unknown rows', async () => {
       await setup();
-      for (const name of ['Asha Admin', 'Second Admin', 'Tara Mehta', 'Sameer Dutta', 'Mystery Person']) {
+      for (const name of [
+        'Asha Admin',
+        'Second Admin',
+        'Tara Mehta',
+        'Sameer Dutta',
+        'Mystery Person',
+      ]) {
         expect(buttonIn(rowFor(name))).toBeNull();
       }
     });
@@ -216,7 +252,9 @@ describe('AdminUsers', () => {
       fixture.detectChanges();
       const dialog = el.querySelector('app-confirm-dialog')!;
       expect(dialog.querySelector('h2')?.textContent?.trim()).toBe('Suspend Jordan Lee?');
-      expect(dialog.textContent).toContain("They won't be able to sign in again until you reactivate them.");
+      expect(dialog.textContent).toContain(
+        "They won't be able to sign in again until you reactivate them.",
+      );
       expect(dialog.textContent).not.toMatch(/logged out|log out|immediately|instantly/i);
     });
 
@@ -227,7 +265,9 @@ describe('AdminUsers', () => {
       const dialog = el.querySelector('app-confirm-dialog')!;
       expect(dialog.querySelector('h2')?.textContent?.trim()).toBe('Reactivate Ankit Verma?');
       expect(dialog.textContent).toContain('They will be able to sign in again.');
-      Array.from(dialog.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Cancel')!.click();
+      Array.from(dialog.querySelectorAll('button'))
+        .find((b) => b.textContent?.trim() === 'Cancel')!
+        .click();
       fixture.detectChanges();
       expect(el.querySelector('app-confirm-dialog')).toBeNull();
     });
@@ -244,9 +284,14 @@ describe('AdminUsers', () => {
       req.flush(envelope({}));
       await settle();
 
-      expect(rowFor('Jordan Lee').querySelector('[data-pill]')?.textContent?.trim()).toBe('Suspended');
+      expect(rowFor('Jordan Lee').querySelector('[data-pill]')?.textContent?.trim()).toBe(
+        'Suspended',
+      );
       expect(buttonIn(rowFor('Jordan Lee'))?.textContent?.trim()).toBe('Reactivate');
-      expect(component.users().find((u) => u.userId === 'u-1')).toMatchObject({ status: 'Suspended', isActive: false });
+      expect(component.users().find((u) => u.userId === 'u-1')).toMatchObject({
+        status: 'Suspended',
+        isActive: false,
+      });
       expect(el.querySelector('[data-success]')?.textContent?.trim()).toBe('Jordan Lee suspended.');
       expect(el.querySelector('[role="status"][aria-live="polite"]')).not.toBeNull();
     });
@@ -259,9 +304,16 @@ describe('AdminUsers', () => {
       req.flush(envelope({}));
       await settle();
 
-      expect(rowFor('Ankit Verma').querySelector('[data-pill]')?.textContent?.trim()).toBe('Active');
-      expect(component.users().find((u) => u.userId === 'u-3')).toMatchObject({ status: 'Active', isActive: true });
-      expect(el.querySelector('[data-success]')?.textContent?.trim()).toBe('Ankit Verma reactivated.');
+      expect(rowFor('Ankit Verma').querySelector('[data-pill]')?.textContent?.trim()).toBe(
+        'Active',
+      );
+      expect(component.users().find((u) => u.userId === 'u-3')).toMatchObject({
+        status: 'Active',
+        isActive: true,
+      });
+      expect(el.querySelector('[data-success]')?.textContent?.trim()).toBe(
+        'Ankit Verma reactivated.',
+      );
     });
 
     it('ignores repeated clicks while an action runs', async () => {
@@ -278,7 +330,10 @@ describe('AdminUsers', () => {
       await act('Jordan Lee');
       httpMock
         .expectOne(suspendUrl('u-1'))
-        .flush(failure('Only active users can be suspended.'), { status: 409, statusText: 'Conflict' });
+        .flush(failure('Only active users can be suspended.'), {
+          status: 409,
+          statusText: 'Conflict',
+        });
       await Promise.resolve();
       httpMock
         .expectOne((r) => r.url === USERS_URL && r.params.get('page') === '1')
@@ -288,7 +343,9 @@ describe('AdminUsers', () => {
       const banner = el.querySelector('[data-action-error]')!;
       expect(banner.getAttribute('role')).toBe('alert');
       expect(banner.textContent?.trim()).toBe('Only active users can be suspended.');
-      expect(rowFor('Jordan Lee').querySelector('[data-pill]')?.textContent?.trim()).toBe('Suspended');
+      expect(rowFor('Jordan Lee').querySelector('[data-pill]')?.textContent?.trim()).toBe(
+        'Suspended',
+      );
       expect(el.querySelector('[data-success]')).toBeNull();
     });
 
@@ -310,7 +367,9 @@ describe('AdminUsers', () => {
     it('401 clears the session and goes to /login', async () => {
       await setup();
       await act('Jordan Lee');
-      httpMock.expectOne(suspendUrl('u-1')).flush(null, { status: 401, statusText: 'Unauthorized' });
+      httpMock
+        .expectOne(suspendUrl('u-1'))
+        .flush(null, { status: 401, statusText: 'Unauthorized' });
       await settle();
       expect(router.navigateByUrl).toHaveBeenCalledWith('/login');
       expect(localStorage.getItem('parkease.session')).toBeNull();
@@ -329,7 +388,10 @@ describe('AdminUsers', () => {
       await act('Jordan Lee');
       httpMock
         .expectOne(suspendUrl('u-1'))
-        .flush(failure('Too many requests. Please try again later.'), { status: 429, statusText: 'Too Many Requests' });
+        .flush(failure('Too many requests. Please try again later.'), {
+          status: 429,
+          statusText: 'Too Many Requests',
+        });
       await settle();
 
       expect(el.querySelector('[data-action-error]')).toBeNull();
@@ -344,13 +406,19 @@ describe('AdminUsers', () => {
         .expectOne(suspendUrl('u-1'))
         .flush(failure('internal'), { status: 500, statusText: 'Server Error' });
       await settle();
-      expect(el.querySelector('[data-action-error]')?.textContent?.trim()).toBe(GENERIC_ERROR_MESSAGE);
+      expect(el.querySelector('[data-action-error]')?.textContent?.trim()).toBe(
+        GENERIC_ERROR_MESSAGE,
+      );
       expect(buttonIn(rowFor('Jordan Lee'))?.textContent?.trim()).toBe('Suspend');
 
       await act('Jordan Lee');
-      httpMock.expectOne(suspendUrl('u-1')).error(new TypeError('Failed to fetch') as unknown as ProgressEvent);
+      httpMock
+        .expectOne(suspendUrl('u-1'))
+        .error(new TypeError('Failed to fetch') as unknown as ProgressEvent);
       await settle();
-      expect(el.querySelector('[data-action-error]')?.textContent?.trim()).toBe(GENERIC_ERROR_MESSAGE);
+      expect(el.querySelector('[data-action-error]')?.textContent?.trim()).toBe(
+        GENERIC_ERROR_MESSAGE,
+      );
     });
   });
 
@@ -417,7 +485,9 @@ describe('AdminUsers', () => {
   describe('load errors', () => {
     it('5xx shows the banner with Retry, which reloads', async () => {
       await setup({}, false);
-      httpMock.expectOne((r) => r.url === USERS_URL).flush(null, { status: 500, statusText: 'Server Error' });
+      httpMock
+        .expectOne((r) => r.url === USERS_URL)
+        .flush(null, { status: 500, statusText: 'Server Error' });
       await settle();
       expect(el.querySelector('[role="alert"]')?.textContent).toContain(GENERIC_ERROR_MESSAGE);
 
@@ -433,12 +503,16 @@ describe('AdminUsers', () => {
         .expectOne((r) => r.url === USERS_URL)
         .error(new TypeError('Failed to fetch') as unknown as ProgressEvent);
       await settle();
-      expect(el.querySelector('[role="alert"]')?.textContent).toContain("Couldn't reach the server");
+      expect(el.querySelector('[role="alert"]')?.textContent).toContain(
+        "Couldn't reach the server",
+      );
     });
 
     it('401 clears the session and goes to /login', async () => {
       await setup({}, false);
-      httpMock.expectOne((r) => r.url === USERS_URL).flush(null, { status: 401, statusText: 'Unauthorized' });
+      httpMock
+        .expectOne((r) => r.url === USERS_URL)
+        .flush(null, { status: 401, statusText: 'Unauthorized' });
       await settle();
       expect(router.navigateByUrl).toHaveBeenCalledWith('/login');
       expect(localStorage.getItem('parkease.session')).toBeNull();
@@ -446,7 +520,9 @@ describe('AdminUsers', () => {
 
     it('403 goes to /403', async () => {
       await setup({}, false);
-      httpMock.expectOne((r) => r.url === USERS_URL).flush(null, { status: 403, statusText: 'Forbidden' });
+      httpMock
+        .expectOne((r) => r.url === USERS_URL)
+        .flush(null, { status: 403, statusText: 'Forbidden' });
       await settle();
       expect(router.navigateByUrl).toHaveBeenCalledWith('/403');
     });
@@ -455,7 +531,10 @@ describe('AdminUsers', () => {
       await setup({}, false);
       httpMock
         .expectOne((r) => r.url === USERS_URL)
-        .flush(failure('Too many requests. Please try again later.'), { status: 429, statusText: 'Too Many Requests' });
+        .flush(failure('Too many requests. Please try again later.'), {
+          status: 429,
+          statusText: 'Too Many Requests',
+        });
       await settle();
       expect(el.querySelector('[role="alert"]')).toBeNull();
       expect(el.textContent).toContain('Retry');
@@ -469,7 +548,10 @@ describe('AdminUsers', () => {
       void component.load(1, true);
       httpMock
         .expectOne((r) => r.url === USERS_URL)
-        .flush(failure('Too many requests. Please try again later.'), { status: 429, statusText: 'Too Many Requests' });
+        .flush(failure('Too many requests. Please try again later.'), {
+          status: 429,
+          statusText: 'Too Many Requests',
+        });
       await settle();
       expect(tableRows().length).toBe(ALL.length);
       expect(el.querySelector('[role="alert"]')).toBeNull();

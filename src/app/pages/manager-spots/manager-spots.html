@@ -1,7 +1,7 @@
 <div class="min-h-screen bg-surface">
   <app-manager-nav activeTab="spots" />
 
-  <main class="mx-auto max-w-5xl px-8 py-6">
+  <main class="mx-auto max-w-5xl px-4 py-6 sm:px-8">
     <p class="text-xs font-semibold tracking-wide text-muted">SPOT GRID</p>
 
     @if (error(); as message) {
@@ -11,12 +11,30 @@
     }
 
     @if (lotsLoading()) {
-      <p class="mt-6 text-center text-sm text-muted">Loading your lots…</p>
+      <app-skeleton
+        class="mt-2"
+        label="Loading your lots…"
+        [count]="1"
+        [lines]="false"
+        box="h-12 w-60 max-w-full rounded-lg border border-border bg-card"
+      />
     } @else if (lotsRateLimited()) {
       <app-load-retry class="mt-6" (retry)="loadLots()" />
     } @else if (lots().length === 0) {
       @if (!error()) {
-        <p class="mt-6 text-center text-sm text-muted">You don't have any lots yet.</p>
+        <div
+          class="mt-6 flex flex-col items-center gap-2 rounded-xl border border-dashed border-border px-4 py-16 text-center"
+          data-no-lots
+        >
+          <p class="text-sm font-semibold text-ink">You don't have any lots yet.</p>
+          <p class="text-sm text-muted">Add a lot first. Its spots are set up here afterwards.</p>
+          <a
+            routerLink="/manager/lots/new"
+            class="mt-2 inline-flex min-h-11 items-center rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            + Add new lot
+          </a>
+        </div>
       }
     } @else if (selectedLot(); as lot) {
       <div class="mt-2 flex flex-wrap items-start justify-between gap-4">
@@ -28,10 +46,10 @@
               aria-haspopup="menu"
               [attr.aria-expanded]="lotMenuOpen()"
               (click)="toggleLotMenu()"
-              class="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 text-lg font-bold text-ink shadow-sm"
+              class="flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 text-left text-lg font-bold text-ink shadow-sm"
             >
               {{ lot.name }}
-              <svg class="h-4 w-4 text-muted" viewBox="0 0 20 20" fill="currentColor">
+              <svg class="h-4 w-4 shrink-0 text-muted" viewBox="0 0 20 20" fill="currentColor">
                 <path
                   fill-rule="evenodd"
                   d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.25a.75.75 0 01-1.06 0L5.21 8.29a.75.75 0 01.02-1.08z"
@@ -48,7 +66,7 @@
                     type="button"
                     role="menuitem"
                     (click)="selectLot(l.lotId)"
-                    class="block w-full px-4 py-2 text-left text-sm text-ink hover:bg-surface"
+                    class="block min-h-11 w-full px-4 py-2 text-left text-sm text-ink hover:bg-surface"
                   >
                     {{ l.name }}
                     @if (!l.isApproved) {
@@ -61,12 +79,12 @@
           </div>
 
           @if (floors().length > 0) {
-            <div class="flex items-center gap-1 rounded-lg border border-border bg-card p-1">
+            <div class="flex max-w-full flex-wrap items-center gap-1 rounded-lg border border-border bg-card p-1">
               @for (floor of floors(); track floor) {
                 <button
                   type="button"
                   (click)="selectFloor(floor)"
-                  class="rounded-md px-4 py-1.5 text-sm"
+                  class="min-h-11 cursor-pointer rounded-md px-4 py-1.5 text-sm"
                   [class.bg-surface]="floor === selectedFloor()"
                   [class.font-semibold]="floor === selectedFloor()"
                   [class.text-ink]="floor === selectedFloor()"
@@ -79,7 +97,7 @@
                 type="button"
                 aria-disabled="true"
                 title="Coming soon - needs a page that hasn't been built yet"
-                class="rounded-md px-3 py-1.5 text-sm font-medium text-link"
+                class="min-h-11 rounded-md px-3 py-1.5 text-sm font-medium text-link"
               >
                 + Add floor
               </button>
@@ -117,28 +135,35 @@
       </div>
 
       @if (spotsLoading()) {
-        <p class="mt-6 text-center text-sm text-muted">Loading spots…</p>
+        <app-skeleton
+          class="mt-6"
+          label="Loading spots…"
+          [count]="16"
+          [lines]="false"
+          layout="grid grid-cols-4 gap-3 sm:grid-cols-8"
+          box="h-24 rounded-xl bg-card"
+        />
       } @else if (spotsRateLimited()) {
         <app-load-retry class="mt-6" (retry)="retrySpots()" />
       } @else if (floors().length === 0 && !error()) {
         <div
-          class="mt-6 flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border py-24"
+          class="mt-6 flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border px-4 py-12 text-center sm:py-24"
         >
           <p class="text-sm font-semibold text-ink">This lot has no spots yet</p>
           <p class="text-sm text-muted">Add spots one at a time, or set up several at once with bulk create.</p>
-          <div class="mt-4 flex items-center gap-3">
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               aria-disabled="true"
               title="Coming soon - needs a page that hasn't been built yet"
-              class="rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-surface"
+              class="min-h-11 rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-surface"
             >
               + Add single spot
             </button>
             <button
               type="button"
               (click)="goToBulkCreate(lot.lotId)"
-              class="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover"
+              class="min-h-11 cursor-pointer rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover"
             >
               + Bulk create spots
             </button>
@@ -157,7 +182,7 @@
         </div>
       } @else if (selectedFloor() !== null) {
         <div
-          class="mt-6 flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-border py-24"
+          class="mt-6 flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-border px-4 py-12 text-center sm:py-24"
         >
           <p class="text-sm text-muted">Floor {{ selectedFloor() }} has no spots yet.</p>
           <ng-container
@@ -178,7 +203,7 @@
       aria-haspopup="menu"
       [attr.aria-expanded]="addSpotsMenuOpen()"
       (click)="toggleAddSpotsMenu()"
-      class="flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover"
+      class="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover"
     >
       {{ label }}
       <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">

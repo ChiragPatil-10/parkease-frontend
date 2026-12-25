@@ -1,20 +1,20 @@
 <div class="min-h-screen bg-surface">
   <app-driver-nav activeTab="my-vehicles" />
 
-  <main class="px-8 py-8">
+  <main class="px-4 py-6 sm:px-8 sm:py-8">
     @if (returnTo) {
-      <a [routerLink]="returnTo" class="mb-3 inline-block text-sm font-semibold text-link">
+      <a [routerLink]="returnTo" class="mb-3 inline-flex min-h-11 items-center text-sm font-semibold text-link">
         ← Back to lot
       </a>
     }
 
-    <div class="flex items-center justify-between">
+    <div class="flex flex-wrap items-center justify-between gap-3">
       <h1 class="text-2xl font-bold text-ink">My Vehicles</h1>
       <button
         #addButton
         type="button"
         (click)="openAdd($event)"
-        class="rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-accent-hover"
+        class="min-h-11 cursor-pointer rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-accent-hover"
       >
         + Add vehicle
       </button>
@@ -23,12 +23,12 @@
     @if (returnTo && vehicleAdded()) {
       <div
         role="status"
-        class="mt-4 flex items-center justify-between gap-4 rounded-lg border border-green-300 bg-green-50 px-4 py-2 text-sm text-green-700"
+        class="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border border-green-300 bg-green-50 px-4 py-2 text-sm text-green-700"
       >
         <span>Vehicle added</span>
         <a
           [routerLink]="returnTo"
-          class="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover"
+          class="flex min-h-11 items-center rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover"
         >
           Back to lot
         </a>
@@ -45,19 +45,25 @@
     }
 
     @if (loading()) {
-      <p class="mt-6 text-sm text-muted">Loading your vehicles…</p>
+      <app-skeleton
+        class="mt-6"
+        label="Loading your vehicles…"
+        box="min-h-20 rounded-xl border border-border bg-card px-5 py-4"
+      />
     } @else if (loadRateLimited()) {
       <app-load-retry class="mt-6" (retry)="retryLoad()" />
     } @else if (vehicles().length > 0) {
       <ul class="mt-6 flex flex-col gap-4">
         @for (vehicle of vehicles(); track vehicle.vehicleId) {
-          <li class="flex items-center gap-5 rounded-xl border border-border bg-card px-5 py-4">
+          <li
+            class="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border border-border bg-card px-4 py-4 sm:px-5"
+          >
             <span
               class="rounded-md bg-surface px-3.5 py-2 font-mono text-sm font-semibold text-ink"
             >
               {{ formatPlate(vehicle.plateNumber) }}
             </span>
-            <div class="min-w-0 flex-1">
+            <div class="min-w-0 flex-1 basis-32 break-words">
               <p class="text-base text-ink">{{ vehicleName(vehicle) }}</p>
               <p class="text-sm text-muted">{{ vehicleDetail(vehicle) }}</p>
             </div>
@@ -67,7 +73,7 @@
               [attr.aria-label]="
                 'Delete ' + vehicleName(vehicle) + ', ' + formatPlate(vehicle.plateNumber)
               "
-              class="rounded-lg border border-red-600 bg-card px-4 py-2 text-sm text-red-700 hover:bg-red-50"
+              class="min-h-11 cursor-pointer rounded-lg border border-red-600 bg-card px-4 py-2 text-sm text-red-700 hover:bg-red-50"
             >
               Delete
             </button>

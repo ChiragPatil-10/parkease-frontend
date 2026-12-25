@@ -31,7 +31,7 @@ describe('AuthService.logout', () => {
     expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
     const req = httpMock.expectOne(LOGOUT_URL);
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ refreshToken: 'refresh-1' });
+    expect(req.request.body).toEqual({});
     req.flush({ success: true, message: 'Logged out successfully.', data: {}, errors: null });
   });
 
@@ -159,7 +159,6 @@ describe('AuthService password and profile calls', () => {
     expect(session.user.phone).toBe('12345');
     expect(session.user.email).toBe('test@example.com');
     expect(session.accessToken).toBeTruthy();
-    expect(session.refreshToken).toBe('refresh-1');
   });
 
   it('updateSessionUser does nothing without a session', () => {

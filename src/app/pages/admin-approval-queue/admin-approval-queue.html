@@ -58,7 +58,12 @@
         }
 
         @if (applicationsLoading()) {
-          <p class="mt-6 text-center text-sm text-muted">Loading applications…</p>
+          <app-skeleton
+            class="mt-6"
+            label="Loading applications…"
+            layout="flex flex-col gap-5"
+            box="min-h-40 rounded-xl border border-border bg-card p-4 md:p-5"
+          />
         } @else if (applicationsLoadFailed() && !applicationsError()) {
           <app-load-retry class="mt-6" (retry)="loadApplications(applicationsPage())" />
         } @else if (applicationsLoadFailed()) {
@@ -160,7 +165,12 @@
         }
 
         @if (lotsLoading()) {
-          <p class="mt-6 text-center text-sm text-muted">Loading lots…</p>
+          <app-skeleton
+            class="mt-6"
+            label="Loading lots…"
+            layout="flex flex-col gap-5"
+            box="min-h-40 rounded-xl border border-border bg-card p-4 md:p-5"
+          />
         } @else if (lots().length === 0) {
           @if (!lotsError()) {
             <p class="mt-6 text-center text-sm text-muted">No lots waiting for approval.</p>

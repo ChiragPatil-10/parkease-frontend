@@ -1,10 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router, RouterOutlet, provideRouter } from '@angular/router';
 import { submit } from '@angular/forms/signals';
 import { vi } from 'vitest';
@@ -22,11 +19,7 @@ describe('Login', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Login],
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        provideRouter([]),
-      ],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
 
     httpMock = TestBed.inject(HttpTestingController);
@@ -67,7 +60,6 @@ describe('Login', () => {
       message: null,
       data: {
         accessToken: 'token',
-        refreshToken: 'refresh',
         expiresAt: '2026-09-06T15:30:00Z',
         user: {
           userId: '1',
@@ -96,7 +88,6 @@ describe('Login', () => {
       message: null,
       data: {
         accessToken: 'token',
-        refreshToken: 'refresh',
         expiresAt: '2026-09-06T15:30:00Z',
         user: {
           userId: '2',
@@ -124,7 +115,6 @@ describe('Login', () => {
       message: null,
       data: {
         accessToken: 'token',
-        refreshToken: 'refresh',
         expiresAt: '2026-09-06T15:30:00Z',
         user: {
           userId: '3',
@@ -211,9 +201,9 @@ describe('Login sign-up link', () => {
   it('points Sign up at /register', () => {
     const fixture = TestBed.createComponent(Login);
     fixture.detectChanges();
-    const link = Array.from(
-      (fixture.nativeElement as HTMLElement).querySelectorAll('a'),
-    ).find((a) => a.textContent?.trim() === 'Sign up');
+    const link = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('a')).find(
+      (a) => a.textContent?.trim() === 'Sign up',
+    );
 
     expect(link?.getAttribute('href')).toBe('/register');
   });

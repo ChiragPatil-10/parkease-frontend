@@ -7,6 +7,7 @@ import { AuthService } from '../../services/auth.service';
 import { ParkingLotService } from '../../services/parkinglot.service';
 import { LotResponse, NearbyLot } from '../../models/lot.model';
 import { LoadRetry } from '../../shared/components/load-retry/load-retry';
+import { Skeleton } from '../../shared/components/skeleton/skeleton';
 
 type RadiusKm = 1 | 2 | 5 | 10;
 
@@ -31,7 +32,7 @@ interface Coordinates {
 
 @Component({
   selector: 'app-driver-lots',
-  imports: [DriverNav, RouterLink, LoadRetry],
+  imports: [DriverNav, RouterLink, LoadRetry, Skeleton],
   templateUrl: './driver-lots.html',
   styleUrl: './driver-lots.css',
 })

@@ -22,9 +22,9 @@ export interface RegisterManagerRequest {
   parkingAddress: string;
 }
 
+/** The refresh token is not here: it is a cookie that scripts cannot read. */
 export interface AuthResponse {
   accessToken: string;
-  refreshToken: string;
   expiresAt: string;
   user: AuthUser;
 }
