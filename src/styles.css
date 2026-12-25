@@ -12,6 +12,28 @@
 
 @import 'tailwindcss';
 
+/*
+ * Arial, resized to the measures of the web fonts, so the text does not move when they arrive.
+ * The numbers were measured from the font files.
+ */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  size-adjust: 107.3%;
+  ascent-override: 90.29%;
+  descent-override: 22.48%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Space Grotesk Fallback';
+  src: local('Arial Bold'), local('Arial');
+  font-weight: 500 700;
+  size-adjust: 101.89%;
+  ascent-override: 96.58%;
+  descent-override: 28.66%;
+  line-gap-override: 0%;
+}
+
 /* ParkEase design tokens - established on the Login page (first page built). */
 @theme {
   --color-surface: #eae6df;
@@ -25,9 +47,9 @@
   /* NEW: border of form controls only (input, select, textarea, radio pills). 3.87:1 on card, 3.11:1 on surface. */
   --color-control: #7c828c;
 
-  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Space Grotesk Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -51,4 +73,16 @@ select:focus-visible,
 textarea:focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
+}
+
+/* For people who asked their device for less motion: no fades, pulses or smooth scrolling anywhere. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
