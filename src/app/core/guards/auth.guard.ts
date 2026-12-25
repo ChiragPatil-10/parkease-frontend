@@ -1,5 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { map } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 
 export const authGuard: CanActivateFn = () => {
@@ -7,14 +8,13 @@ export const authGuard: CanActivateFn = () => {
   const router = inject(Router);
 
   const session = authService.getSession();
-  if (!session) {
-    return router.createUrlTree(['/login']);
+  if (session && authService.hasValidToken(session)) {
+    return true;
   }
 
-  if (!authService.hasValidToken(session)) {
-    authService.clearSession();
-    return router.createUrlTree(['/login']);
+  const toLogin = router.createUrlTree(['/login']);
+  if (!authService.mayHaveSession()) {
+    return toLogin;
   }
-
-  return true;
+  return authService.restore().pipe(map((restored) => restored || toLogin));
 };

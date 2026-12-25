@@ -68,7 +68,9 @@ describe('ResetPassword', () => {
 
     it('shows the invalid link state with a link to request a new one', () => {
       const { el } = create();
-      expect(el.querySelector('[data-invalid-link]')?.textContent?.trim()).toBe(INVALID_LINK_MESSAGE);
+      expect(el.querySelector('[data-invalid-link]')?.textContent?.trim()).toBe(
+        INVALID_LINK_MESSAGE,
+      );
       expect(el.querySelector('[data-request-new]')?.getAttribute('href')).toBe('/forgot-password');
       expect(el.querySelector('form')).toBeNull();
       expect(router.navigate).not.toHaveBeenCalled();
@@ -95,7 +97,9 @@ describe('ResetPassword', () => {
       expect(el.querySelector('label[for="new-password"]')).not.toBeNull();
       expect(el.querySelector('label[for="confirm-password"]')).not.toBeNull();
       expect(el.querySelector('#new-password')?.getAttribute('autocomplete')).toBe('new-password');
-      expect(el.querySelector('#confirm-password')?.getAttribute('autocomplete')).toBe('new-password');
+      expect(el.querySelector('#confirm-password')?.getAttribute('autocomplete')).toBe(
+        'new-password',
+      );
       expect(el.textContent).toContain('uppercase letter, a lowercase letter and a digit');
     });
 
@@ -184,7 +188,7 @@ describe('ResetPassword', () => {
 
       expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
       const logout = httpMock.expectOne(LOGOUT_URL);
-      expect(logout.request.body).toEqual({ refreshToken: 'refresh-1' });
+      expect(logout.request.body).toEqual({});
       logout.flush({ success: true, message: null, data: {}, errors: null });
     });
 
@@ -201,14 +205,18 @@ describe('ResetPassword', () => {
       const { fixture, component, el, fill } = create();
       fill(GOOD);
       const done = submit(component.resetForm);
-      httpMock.expectOne(RESET_URL).flush(
-        { success: false, message: INVALID_LINK_MESSAGE, data: null, errors: null },
-        { status: 400, statusText: 'Bad Request' },
-      );
+      httpMock
+        .expectOne(RESET_URL)
+        .flush(
+          { success: false, message: INVALID_LINK_MESSAGE, data: null, errors: null },
+          { status: 400, statusText: 'Bad Request' },
+        );
       await done;
       fixture.detectChanges();
 
-      expect(el.querySelector('[data-invalid-link]')?.textContent?.trim()).toBe(INVALID_LINK_MESSAGE);
+      expect(el.querySelector('[data-invalid-link]')?.textContent?.trim()).toBe(
+        INVALID_LINK_MESSAGE,
+      );
       expect(el.querySelector('[data-request-new]')?.getAttribute('href')).toBe('/forgot-password');
       expect(el.querySelector('form')).toBeNull();
       expect(router.navigateByUrl).not.toHaveBeenCalled();
@@ -240,10 +248,17 @@ describe('ResetPassword', () => {
       const { fixture, component, el, fill } = create();
       fill(GOOD);
       const done = submit(component.resetForm);
-      httpMock.expectOne(RESET_URL).flush(
-        { success: false, message: 'Validation failed.', data: null, errors: { Token: ['Token is required.'] } },
-        { status: 422, statusText: 'Unprocessable Entity' },
-      );
+      httpMock
+        .expectOne(RESET_URL)
+        .flush(
+          {
+            success: false,
+            message: 'Validation failed.',
+            data: null,
+            errors: { Token: ['Token is required.'] },
+          },
+          { status: 422, statusText: 'Unprocessable Entity' },
+        );
       await done;
       fixture.detectChanges();
       expect(el.querySelector('[data-invalid-link]')).not.toBeNull();

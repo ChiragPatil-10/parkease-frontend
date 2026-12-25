@@ -1,9 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 import { ManagerSpots } from './manager-spots';
@@ -12,8 +9,8 @@ import { SPOT_API } from '../../constants/spot.constants';
 import { UserRole } from '../../models/auth/user-role.enum';
 import { SpotResponse } from '../../models/spot.model';
 import { environment } from '../../../environments/environment';
+import { SESSION_STORAGE_KEY, storeSession } from '../../testing/session';
 
-const SESSION_STORAGE_KEY = 'parkease.session';
 const MANAGER_ID = 'mgr-1';
 const LOTS_URL = `${environment.apiBaseUrl}${PARKINGLOT_API.byManager(MANAGER_ID)}`;
 
@@ -29,21 +26,7 @@ async function flushAsync(): Promise<void> {
 }
 
 function storeManagerSession(): void {
-  localStorage.setItem(
-    SESSION_STORAGE_KEY,
-    JSON.stringify({
-      accessToken: 'token',
-      refreshToken: 'refresh',
-      expiresAt: '2099-01-01T00:00:00Z',
-      user: {
-        userId: MANAGER_ID,
-        fullName: 'Bob Manager',
-        email: 'bob@example.com',
-        role: UserRole.Manager,
-        profilePicUrl: null,
-      },
-    }),
-  );
+  storeSession(UserRole.Manager, 'token', MANAGER_ID);
 }
 
 const LOT_1 = {
@@ -107,12 +90,12 @@ describe('ManagerSpots', () => {
 
   beforeEach(async () => {
     localStorage.clear();
-    storeManagerSession();
 
     await TestBed.configureTestingModule({
       imports: [ManagerSpots],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
+    storeManagerSession();
 
     httpMock = TestBed.inject(HttpTestingController);
     router = TestBed.inject(Router);
@@ -169,7 +152,9 @@ describe('ManagerSpots', () => {
     const { fixture, component } = createFixture();
     fixture.detectChanges();
 
-    httpMock.expectOne(LOTS_URL).flush({ success: true, message: null, data: [LOT_1], errors: null });
+    httpMock
+      .expectOne(LOTS_URL)
+      .flush({ success: true, message: null, data: [LOT_1], errors: null });
     await Promise.resolve();
 
     httpMock
@@ -184,7 +169,9 @@ describe('ManagerSpots', () => {
     const { fixture, component } = createFixture();
     fixture.detectChanges();
 
-    httpMock.expectOne(LOTS_URL).flush({ success: true, message: null, data: [LOT_1], errors: null });
+    httpMock
+      .expectOne(LOTS_URL)
+      .flush({ success: true, message: null, data: [LOT_1], errors: null });
     await Promise.resolve();
 
     httpMock
@@ -214,10 +201,14 @@ describe('ManagerSpots', () => {
     const { fixture, component } = createFixture();
     fixture.detectChanges();
 
-    httpMock.expectOne(LOTS_URL).flush({ success: true, message: null, data: [LOT_1], errors: null });
+    httpMock
+      .expectOne(LOTS_URL)
+      .flush({ success: true, message: null, data: [LOT_1], errors: null });
     await Promise.resolve();
 
-    httpMock.expectOne(spotsUrl(LOT_1.lotId)).flush({ success: true, message: null, data: [], errors: null });
+    httpMock
+      .expectOne(spotsUrl(LOT_1.lotId))
+      .flush({ success: true, message: null, data: [], errors: null });
     await flushAsync();
     fixture.detectChanges();
 
@@ -273,7 +264,9 @@ describe('ManagerSpots', () => {
     );
 
     el.querySelector<HTMLButtonElement>('[data-rate-limited] button')!.click();
-    httpMock.expectOne(LOTS_URL).flush({ success: true, message: null, data: [LOT_1], errors: null });
+    httpMock
+      .expectOne(LOTS_URL)
+      .flush({ success: true, message: null, data: [LOT_1], errors: null });
     await flushAsync();
     httpMock
       .expectOne(spotsUrl(LOT_1.lotId))
@@ -289,7 +282,9 @@ describe('ManagerSpots', () => {
     const { fixture, component } = createFixture();
     fixture.detectChanges();
 
-    httpMock.expectOne(LOTS_URL).flush({ success: true, message: null, data: [LOT_1], errors: null });
+    httpMock
+      .expectOne(LOTS_URL)
+      .flush({ success: true, message: null, data: [LOT_1], errors: null });
     await flushAsync();
     httpMock
       .expectOne(spotsUrl(LOT_1.lotId))
@@ -319,7 +314,9 @@ describe('ManagerSpots', () => {
     const { fixture } = createFixture();
     fixture.detectChanges();
 
-    httpMock.expectOne(LOTS_URL).flush({ success: true, message: null, data: [LOT_1], errors: null });
+    httpMock
+      .expectOne(LOTS_URL)
+      .flush({ success: true, message: null, data: [LOT_1], errors: null });
     await flushAsync();
     httpMock
       .expectOne(spotsUrl(LOT_1.lotId))
@@ -335,7 +332,9 @@ describe('ManagerSpots', () => {
     const { fixture, component } = createFixture();
     fixture.detectChanges();
 
-    httpMock.expectOne(LOTS_URL).flush({ success: true, message: null, data: [LOT_1], errors: null });
+    httpMock
+      .expectOne(LOTS_URL)
+      .flush({ success: true, message: null, data: [LOT_1], errors: null });
     await flushAsync();
     httpMock
       .expectOne(spotsUrl(LOT_1.lotId))
@@ -360,9 +359,13 @@ describe('ManagerSpots', () => {
     );
     const { fixture, component } = createFixture();
     fixture.detectChanges();
-    httpMock.expectOne(LOTS_URL).flush({ success: true, message: null, data: [LOT_1, LOT_2], errors: null });
+    httpMock
+      .expectOne(LOTS_URL)
+      .flush({ success: true, message: null, data: [LOT_1, LOT_2], errors: null });
     await Promise.resolve();
-    httpMock.expectOne(spotsUrl(LOT_2.lotId)).flush({ success: true, message: null, data: [], errors: null });
+    httpMock
+      .expectOne(spotsUrl(LOT_2.lotId))
+      .flush({ success: true, message: null, data: [], errors: null });
     await flushAsync();
 
     expect(component.selectedLotId()).toBe(LOT_2.lotId);
@@ -372,7 +375,9 @@ describe('ManagerSpots', () => {
     async function openLot1() {
       const ctx = createFixture();
       ctx.fixture.detectChanges();
-      httpMock.expectOne(LOTS_URL).flush({ success: true, message: null, data: [LOT_1, LOT_2], errors: null });
+      httpMock
+        .expectOne(LOTS_URL)
+        .flush({ success: true, message: null, data: [LOT_1, LOT_2], errors: null });
       await Promise.resolve();
       return ctx;
     }
@@ -383,7 +388,9 @@ describe('ManagerSpots', () => {
 
       void component.selectLot(LOT_2.lotId);
       const lot2Spot = makeSpot({ spotId: 'spot-9', lotId: LOT_2.lotId, spotNumber: 'Z-09' });
-      httpMock.expectOne(spotsUrl(LOT_2.lotId)).flush({ success: true, message: null, data: [lot2Spot], errors: null });
+      httpMock
+        .expectOne(spotsUrl(LOT_2.lotId))
+        .flush({ success: true, message: null, data: [lot2Spot], errors: null });
       slow.flush({ success: true, message: null, data: SPOTS_FLOOR_1_AND_2, errors: null });
       await flushAsync();
 
@@ -392,11 +399,15 @@ describe('ManagerSpots', () => {
 
     it('does not keep the old spots or claim the lot is empty when the new lot fails to load', async () => {
       const { fixture, component } = await openLot1();
-      httpMock.expectOne(spotsUrl(LOT_1.lotId)).flush({ success: true, message: null, data: SPOTS_FLOOR_1_AND_2, errors: null });
+      httpMock
+        .expectOne(spotsUrl(LOT_1.lotId))
+        .flush({ success: true, message: null, data: SPOTS_FLOOR_1_AND_2, errors: null });
       await flushAsync();
 
       void component.selectLot(LOT_2.lotId);
-      httpMock.expectOne(spotsUrl(LOT_2.lotId)).flush(null, { status: 500, statusText: 'Server Error' });
+      httpMock
+        .expectOne(spotsUrl(LOT_2.lotId))
+        .flush(null, { status: 500, statusText: 'Server Error' });
       await flushAsync();
       fixture.detectChanges();
 
@@ -423,7 +434,9 @@ describe('ManagerSpots', () => {
     async function loadPage() {
       const ctx = createFixture();
       ctx.fixture.detectChanges();
-      httpMock.expectOne(LOTS_URL).flush({ success: true, message: null, data: [LOT_1, LOT_2], errors: null });
+      httpMock
+        .expectOne(LOTS_URL)
+        .flush({ success: true, message: null, data: [LOT_1, LOT_2], errors: null });
       await Promise.resolve();
       httpMock
         .expectOne(spotsUrl(LOT_1.lotId))
@@ -527,7 +540,9 @@ describe('ManagerSpots', () => {
       const { fixture, component } = createFixture();
       fixture.detectChanges();
 
-      httpMock.expectOne(LOTS_URL).error(new TypeError('Failed to fetch') as unknown as ProgressEvent);
+      httpMock
+        .expectOne(LOTS_URL)
+        .error(new TypeError('Failed to fetch') as unknown as ProgressEvent);
       await Promise.resolve();
 
       expect(component.error()).toBe(

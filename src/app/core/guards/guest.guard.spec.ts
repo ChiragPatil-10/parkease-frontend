@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import {
   ActivatedRouteSnapshot,
@@ -6,6 +8,7 @@ import {
   UrlTree,
   provideRouter,
 } from '@angular/router';
+import { Observable, firstValueFrom } from 'rxjs';
 import { guestGuard } from './guest.guard';
 import { UserRole } from '../../models/auth/user-role.enum';
 import { SESSION_STORAGE_KEY, makeToken, storeSession } from '../../testing/session';
@@ -15,7 +18,9 @@ describe('guestGuard', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
     router = TestBed.inject(Router);
   });
 
@@ -44,9 +49,29 @@ describe('guestGuard', () => {
     expect(router.serializeUrl(runGuard() as UrlTree)).toBe('/admin/approvals');
   });
 
-  it('lets a visitor with an expired token through and clears the session', () => {
+  async function guardAfterRefresh(answer: object | null, status = 200): Promise<string | boolean> {
+    const result = firstValueFrom(runGuard() as unknown as Observable<boolean | UrlTree>);
+    TestBed.inject(HttpTestingController)
+      .expectOne((req) => req.url.endsWith('/auth/refresh'))
+      .flush(answer, { status, statusText: 'x' });
+    const value = await result;
+    return value instanceof UrlTree ? router.serializeUrl(value) : value;
+  }
+
+  it('shows the login page when the session is over', async () => {
     storeSession(UserRole.Driver, makeToken(-60));
-    expect(runGuard()).toBe(true);
+    expect(await guardAfterRefresh(null, 401)).toBe(true);
     expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
+  });
+
+  it('sends a returning user home after the refresh', async () => {
+    localStorage.setItem(SESSION_STORAGE_KEY, '1');
+    const user = { userId: '1', role: UserRole.Manager };
+    expect(
+      await guardAfterRefresh({
+        success: true,
+        data: { accessToken: makeToken(900), expiresAt: '', user },
+      }),
+    ).toBe('/manager/lots');
   });
 });

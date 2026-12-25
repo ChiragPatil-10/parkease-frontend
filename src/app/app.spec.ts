@@ -1,5 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { vi } from 'vitest';
 import { App } from './app';
+import { UserRole } from './models/auth/user-role.enum';
+import { AuthService, SESSION_STORAGE_KEY } from './services/auth.service';
+import { storeSession } from './testing/session';
 import { ToastService } from './shared/components/toast/toast.service';
 
 describe('App', () => {
@@ -32,5 +37,22 @@ describe('App', () => {
     fixture.detectChanges();
     expect(el.querySelector('[data-toast]')).toBeNull();
     toast.dismiss();
+  });
+
+  it('forgets the session when someone signs out in another tab', () => {
+    storeSession(UserRole.Driver);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    TestBed.createComponent(App).detectChanges();
+
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: 'other', oldValue: '1', newValue: null }),
+    );
+    expect(navigate).not.toHaveBeenCalled();
+
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: SESSION_STORAGE_KEY, oldValue: '1', newValue: null }),
+    );
+    expect(TestBed.inject(AuthService).getSession()).toBeNull();
+    expect(navigate).toHaveBeenCalledWith('/');
   });
 });

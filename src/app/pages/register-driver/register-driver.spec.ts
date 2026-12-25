@@ -1,9 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router, provideRouter } from '@angular/router';
 import { submit } from '@angular/forms/signals';
 import { vi } from 'vitest';
@@ -21,11 +18,7 @@ describe('RegisterDriver', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RegisterDriver],
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        provideRouter([]),
-      ],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
 
     httpMock = TestBed.inject(HttpTestingController);
@@ -74,7 +67,6 @@ describe('RegisterDriver', () => {
       message: 'Registration successful.',
       data: {
         accessToken: 'token',
-        refreshToken: 'refresh',
         expiresAt: '2026-09-06T15:30:00Z',
         user: {
           userId: '1',
@@ -108,7 +100,6 @@ describe('RegisterDriver', () => {
       message: 'Registration successful.',
       data: {
         accessToken: 'token',
-        refreshToken: 'refresh',
         expiresAt: '2026-09-06T15:30:00Z',
         user: {
           userId: '1',
@@ -183,7 +174,9 @@ describe('RegisterDriver', () => {
     const fixture = TestBed.createComponent(RegisterDriver);
     fixture.detectChanges();
 
-    const link = (fixture.nativeElement as HTMLElement).querySelector('a[href="/register-manager"]');
+    const link = (fixture.nativeElement as HTMLElement).querySelector(
+      'a[href="/register-manager"]',
+    );
     expect(link?.textContent?.trim()).toBe('Apply as a manager');
     expect(link?.parentElement?.textContent).toContain('Own a parking lot?');
   });

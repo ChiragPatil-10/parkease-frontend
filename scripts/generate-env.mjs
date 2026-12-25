@@ -1,5 +1,8 @@
-// Writes src/environments/environment.generated.ts with RAZORPAY_KEY_ID taken from the process
-// environment first, then from a .env file in the project root. The value is never printed.
+// Writes src/environments/environment.generated.ts with two values taken from the process environment first, then
+// from a .env file in the project root:
+//   RAZORPAY_KEY_ID  the public Razorpay key id. Never printed.
+//   API_BASE_URL     the address of the API for a production build, for example https://api.example.com.
+//                    Empty or missing means the same address as the website, which is the recommended setup.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,11 +40,18 @@ function readDotEnv(path) {
   return values;
 }
 
+const dotEnv = existsSync(envFile) ? readDotEnv(envFile) : {};
 let keyId = (process.env[VARIABLE] ?? '').trim();
 let source = keyId ? 'process environment' : '';
-if (!keyId && existsSync(envFile)) {
-  keyId = (readDotEnv(envFile)[VARIABLE] ?? '').trim();
+if (!keyId) {
+  keyId = (dotEnv[VARIABLE] ?? '').trim();
   source = keyId ? '.env file' : '';
+}
+
+const productionApiBaseUrl = (process.env.API_BASE_URL ?? dotEnv.API_BASE_URL ?? '').trim().replace(/\/+$/, '');
+if (productionApiBaseUrl && !/^(https:\/\/|http:\/\/localhost(:\d+)?$)/.test(productionApiBaseUrl)) {
+  console.error('API_BASE_URL must start with https:// (or be http://localhost:<port>). Nothing was written.');
+  process.exit(1);
 }
 
 if (keyId && !KEY_ID_PATTERN.test(keyId)) {
@@ -64,11 +74,14 @@ writeFileSync(
 export const environment = {
   production: false,
   apiBaseUrl: ${JSON.stringify(apiBaseUrl)},
+  productionApiBaseUrl: ${JSON.stringify(productionApiBaseUrl)},
   razorpayKeyId: ${JSON.stringify(keyId)},
 };
 `,
 );
 
 console.log(
-  `environment.generated.ts written (${VARIABLE}: ${keyId ? `set from ${source}` : 'not set'}).`,
+  `environment.generated.ts written (${VARIABLE}: ${keyId ? `set from ${source}` : 'not set'}; production API: ${
+    productionApiBaseUrl || 'same address as the website'
+  }).`,
 );
