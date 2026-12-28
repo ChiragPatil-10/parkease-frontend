@@ -31,7 +31,7 @@ describe('DriverNav items', () => {
     expect(item(render('my-bookings'), 'My Bookings').classList).toContain('text-ink');
     TestBed.resetTestingModule();
     const other = item(render('my-vehicles'), 'My Bookings');
-    expect(other.classList).toContain('text-muted');
+    expect(other.classList).toContain('text-white/85');
     expect(other.classList).not.toContain('font-semibold');
   });
 
@@ -39,7 +39,7 @@ describe('DriverNav items', () => {
     const link = item(render('my-bookings'), 'Notifications');
     expect(link.tagName).toBe('A');
     expect(link.getAttribute('href')).toBe('/notifications');
-    expect(link.classList).toContain('text-muted');
+    expect(link.classList).toContain('text-white/85');
     TestBed.resetTestingModule();
     expect(item(render('notifications'), 'Notifications').classList).toContain('text-ink');
   });
@@ -55,6 +55,6 @@ describe('DriverNav items', () => {
   });
 
   it('styles Profile as muted on other tabs', () => {
-    expect(item(render('my-bookings'), 'Profile').classList).toContain('text-muted');
+    expect(item(render('my-bookings'), 'Profile').classList).toContain('text-white/85');
   });
 });

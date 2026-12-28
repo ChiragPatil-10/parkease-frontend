@@ -1,74 +1,74 @@
 <div class="min-h-screen bg-surface">
   <app-manager-nav activeTab="my-lots" />
 
-  <main class="flex justify-center px-4 py-10">
-    <div class="w-full max-w-xl rounded-2xl bg-card p-8 shadow-sm">
+  <main class="page-body">
+    <div class="card mx-auto w-full max-w-2xl p-5 sm:p-10">
       @if (loading()) {
         <p class="text-center text-sm text-muted">Loading lot details…</p>
       } @else if (loadRateLimited()) {
         <app-load-retry class="block text-center" (retry)="retryLoad()" />
       } @else if (loadError()) {
-        <p class="text-center text-sm text-red-600">{{ loadError() }}</p>
+        <p class="text-center text-sm text-red-700">{{ loadError() }}</p>
       } @else {
-        <h1 class="text-xl font-bold text-ink">{{ heading }}</h1>
+        <h1 class="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">{{ heading }}</h1>
         @if (statusLine(); as line) {
-          <p class="mt-1 text-sm text-muted" data-lot-status>Status: {{ line }}</p>
+          <p class="mt-2 text-base text-muted" data-lot-status>Status: {{ line }}</p>
         }
-        <p class="mt-1 text-sm text-muted">
+        <p class="mt-2 text-base text-muted">
           We'll geocode the address automatically - no need to enter coordinates.
           The number of spots is counted from the spots you add to the lot.
         </p>
 
         <form [formRoot]="lotForm" class="mt-6">
           <div>
-            <label for="lotName" class="block text-xs font-semibold tracking-wide text-muted"
-              >LOT NAME</label
+            <label for="lotName" class="label"
+              >Lot name</label
             >
             <input
               id="lotName"
               type="text"
               placeholder="e.g. Whitefield Central Lot"
               [formField]="lotForm.name"
-              class="mt-2 w-full rounded-lg border border-control px-3 py-2.5 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
+              class="field mt-2"
             />
             @if (lotForm.name().touched() && lotForm.name().invalid()) {
-              <p class="mt-1 text-xs text-red-600">
+              <p class="mt-1.5 text-sm text-red-700">
                 {{ lotForm.name().errors()[0]?.message ?? 'Lot name is required.' }}
               </p>
             }
           </div>
 
           <div class="mt-5">
-            <label for="address" class="block text-xs font-semibold tracking-wide text-muted"
-              >ADDRESS</label
+            <label for="address" class="label"
+              >Address</label
             >
             <input
               id="address"
               type="text"
               placeholder="e.g. 2nd Cross, ITPL Main Rd"
               [formField]="lotForm.address"
-              class="mt-2 w-full rounded-lg border border-control px-3 py-2.5 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
+              class="field mt-2"
             />
             @if (lotForm.address().touched() && lotForm.address().invalid()) {
-              <p class="mt-1 text-xs text-red-600">
+              <p class="mt-1.5 text-sm text-red-700">
                 {{ lotForm.address().errors()[0]?.message ?? 'Address is required.' }}
               </p>
             }
           </div>
 
           <div class="mt-5">
-            <label for="city" class="block text-xs font-semibold tracking-wide text-muted"
-              >CITY</label
+            <label for="city" class="label"
+              >City</label
             >
             <input
               id="city"
               type="text"
               placeholder="e.g. Bengaluru"
               [formField]="lotForm.city"
-              class="mt-2 w-full rounded-lg border border-control px-3 py-2.5 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
+              class="field mt-2"
             />
             @if (lotForm.city().touched() && lotForm.city().invalid()) {
-              <p class="mt-1 text-xs text-red-600">
+              <p class="mt-1.5 text-sm text-red-700">
                 {{ lotForm.city().errors()[0]?.message ?? 'City is required.' }}
               </p>
             }
@@ -76,8 +76,8 @@
 
           <div class="mt-5 grid grid-cols-2 gap-4">
             <div>
-              <label for="minPrice" class="block text-xs font-semibold tracking-wide text-muted"
-                >MIN PRICE / HOUR</label
+              <label for="minPrice" class="label"
+                >Min price / hour</label
               >
               <div class="relative mt-2">
                 <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted"
@@ -89,18 +89,18 @@
                   step="0.01"
                   placeholder="30"
                   [formField]="lotForm.minPricePerHour"
-                  class="w-full rounded-lg border border-control py-2.5 pl-7 pr-3 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
+                  class="field pl-7 pr-3"
                 />
               </div>
               @if (lotForm.minPricePerHour().touched() && lotForm.minPricePerHour().invalid()) {
-                <p class="mt-1 text-xs text-red-600">
+                <p class="mt-1.5 text-sm text-red-700">
                   {{ lotForm.minPricePerHour().errors()[0]?.message ?? 'Min price per hour is required.' }}
                 </p>
               }
             </div>
             <div>
-              <label for="maxPrice" class="block text-xs font-semibold tracking-wide text-muted"
-                >MAX PRICE / HOUR</label
+              <label for="maxPrice" class="label"
+                >Max price / hour</label
               >
               <div class="relative mt-2">
                 <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted"
@@ -114,13 +114,13 @@
                   [formField]="lotForm.maxPricePerHour"
                   [class]="
                     lotForm.maxPricePerHour().touched() && lotForm.maxPricePerHour().invalid()
-                      ? 'w-full rounded-lg border border-red-600 bg-red-50 py-2.5 pl-7 pr-3 text-sm text-ink placeholder:text-muted focus:outline-none'
-                      : 'w-full rounded-lg border border-control py-2.5 pl-7 pr-3 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none'
+                      ? 'field border-red-600 bg-red-50 pl-7 pr-3'
+                      : 'field pl-7 pr-3'
                   "
                 />
               </div>
               @if (lotForm.maxPricePerHour().touched() && lotForm.maxPricePerHour().invalid()) {
-                <p class="mt-1 text-xs text-red-600">
+                <p class="mt-1.5 text-sm text-red-700">
                   {{ lotForm.maxPricePerHour().errors()[0]?.message ?? 'Max price per hour is required.' }}
                 </p>
               }
@@ -129,61 +129,61 @@
 
           <div class="mt-5 grid grid-cols-2 gap-4">
             <div>
-              <label for="openTime" class="block text-xs font-semibold tracking-wide text-muted"
-                >OPEN TIME</label
+              <label for="openTime" class="label"
+                >Open time</label
               >
               <input
                 id="openTime"
                 type="time"
                 [formField]="lotForm.openTime"
-                class="mt-2 w-full rounded-lg border border-control px-3 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
+                class="field mt-2"
               />
               @if (lotForm.openTime().touched() && lotForm.openTime().invalid()) {
-                <p class="mt-1 text-xs text-red-600">
+                <p class="mt-1.5 text-sm text-red-700">
                   {{ lotForm.openTime().errors()[0]?.message ?? 'Open time is required.' }}
                 </p>
               }
             </div>
             <div>
-              <label for="closeTime" class="block text-xs font-semibold tracking-wide text-muted"
-                >CLOSE TIME</label
+              <label for="closeTime" class="label"
+                >Close time</label
               >
               <input
                 id="closeTime"
                 type="time"
                 [formField]="lotForm.closeTime"
-                class="mt-2 w-full rounded-lg border border-control px-3 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
+                class="field mt-2"
               />
               @if (lotForm.closeTime().touched() && lotForm.closeTime().invalid()) {
-                <p class="mt-1 text-xs text-red-600">
+                <p class="mt-1.5 text-sm text-red-700">
                   {{ lotForm.closeTime().errors()[0]?.message ?? 'Close time is required.' }}
                 </p>
               }
             </div>
           </div>
 
-          <p class="mt-2 text-xs text-muted" data-hours-hint>
+          <p class="mt-2 text-sm text-muted" data-hours-hint>
             Open past midnight? Enter a closing time earlier than the opening time.
           </p>
 
           <div class="mt-5">
-            <label for="description" class="block text-xs font-semibold tracking-wide text-muted"
-              >DESCRIPTION (OPTIONAL)</label
+            <label for="description" class="label"
+              >Description (optional)</label
             >
             <textarea
               id="description"
               rows="3"
               placeholder="Any details drivers should know before booking…"
               [formField]="lotForm.description"
-              class="mt-2 w-full resize-none rounded-lg border border-control px-3 py-2.5 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
+              class="field mt-2 resize-none"
             ></textarea>
-            <p class="mt-1 text-right text-xs text-muted" data-description-counter>
+            <p class="mt-1 text-right text-sm text-muted" data-description-counter>
               {{ lotForm.description().value().length }}/1000
             </p>
           </div>
 
           @if (serverError()) {
-            <p class="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            <p class="alert alert-error text-red-700 mt-4">
               {{ serverError() }}
             </p>
           }
@@ -192,14 +192,14 @@
             <button
               type="button"
               (click)="onCancel()"
-              class="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-surface"
+              class="btn btn-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
               [disabled]="lotForm().submitting()"
-              class="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+              class="btn btn-primary"
             >
               {{ lotForm().submitting() ? 'Saving…' : 'Save lot' }}
             </button>

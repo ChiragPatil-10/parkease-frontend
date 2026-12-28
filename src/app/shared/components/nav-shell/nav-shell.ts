@@ -7,23 +7,29 @@ let nextId = 0;
 
 /**
  * Shared header for DriverNav, ManagerNav and AdminNav. The nav items are projected in;
- * at md and wider they sit in a row, below md they collapse behind a menu button.
+ * at lg and wider they sit in a row, below lg they collapse behind a menu button.
  */
 @Component({
   selector: 'app-nav-shell',
   host: { class: 'block' },
   template: `
     <header
-      class="flex items-center justify-between border-b border-border bg-card px-4 py-5 max-md:flex-wrap md:px-8"
+      class="flex items-center justify-between gap-4 bg-asphalt px-4 py-3 text-white max-lg:flex-wrap sm:px-8"
       (keydown.escape)="onEscape()"
     >
-      <span class="font-display text-xl font-bold text-ink">ParkEase</span>
+      <span class="flex items-center gap-2.5 font-display text-xl font-bold">
+        <span
+          class="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-xl text-ink before:content-['P']"
+          aria-hidden="true"
+        ></span>
+        ParkEase</span
+      >
 
       <button
         #menuButton
         type="button"
         aria-label="Menu"
-        class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-border text-ink md:hidden"
+        class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-white/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:hidden"
         [attr.aria-expanded]="open()"
         [attr.aria-controls]="menuId"
         (click)="toggle()"
@@ -43,7 +49,7 @@ let nextId = 0;
 
       <nav
         [id]="menuId"
-        class="items-center gap-8 text-sm max-md:mt-3 max-md:basis-full max-md:flex-col max-md:items-stretch max-md:gap-0 md:flex"
+        class="items-center gap-1 text-sm max-lg:basis-full max-lg:flex-col max-lg:items-stretch lg:flex"
         [class.hidden]="!open()"
         [class.flex]="open()"
         (click)="onNavClick($event)"

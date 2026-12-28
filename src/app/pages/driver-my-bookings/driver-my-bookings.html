@@ -3,12 +3,13 @@
 
   @switch (view()) {
     @case ('loading') {
-      <main class="px-4 py-8 md:px-8" aria-busy="true">
-        <h1 class="sr-only">My bookings</h1>
+      <main aria-busy="true">
+        <div class="page-head"><div class="page-wrap"><h1 class="font-display">My bookings</h1><p class="page-sub">Check in, check out or cancel from here.</p></div></div>
+        <div class="page-body">
         <ul class="flex flex-col gap-4" aria-hidden="true">
           @for (i of [1, 2, 3]; track i) {
             <li
-              class="flex min-h-22 animate-pulse items-center gap-4 rounded-2xl border border-border bg-card p-5"
+              class="card flex min-h-22 animate-pulse items-center gap-4 p-5"
             >
               <span class="h-12 w-12 shrink-0 rounded-lg bg-surface"></span>
               <span class="flex flex-1 flex-col gap-2">
@@ -18,15 +19,17 @@
             </li>
           }
         </ul>
+      </div>
       </main>
     }
 
     @case ('error') {
-      <main class="px-4 py-8 md:px-8">
-        <h1 class="sr-only">My bookings</h1>
+      <main>
+        <div class="page-head"><div class="page-wrap"><h1 class="font-display">My bookings</h1><p class="page-sub">Check in, check out or cancel from here.</p></div></div>
+        <div class="page-body">
         <p
           role="alert"
-          class="max-w-120 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          class="alert alert-error text-red-700 max-w-120"
         >
           We couldn't load your bookings.
           <button
@@ -37,35 +40,29 @@
             Try again
           </button>
         </p>
+      </div>
       </main>
     }
 
     @case ('rate-limited') {
-      <main class="px-4 py-8 md:px-8">
-        <h1 class="sr-only">My bookings</h1>
+      <main>
+        <div class="page-head"><div class="page-wrap"><h1 class="font-display">My bookings</h1><p class="page-sub">Check in, check out or cancel from here.</p></div></div>
+        <div class="page-body">
         <app-load-retry (retry)="load()" />
+      </div>
       </main>
     }
 
     @case ('empty') {
       <main class="flex flex-1 items-center justify-center px-4 py-8">
-        <div class="flex flex-col items-center text-center">
-          <div
-            class="flex h-18 w-18 items-center justify-center rounded-full border border-border text-2xl font-bold text-muted"
-            aria-hidden="true"
-          >
-            P
-          </div>
-          <p class="mt-4 text-[11px] font-medium tracking-widest text-muted uppercase">
-            My bookings
-          </p>
-          <h1 class="mt-2 font-display text-2xl font-bold text-ink">No bookings yet</h1>
+        <div class="empty">
+          <h1 class="font-display text-3xl font-bold tracking-tight text-ink">No bookings yet</h1>
           <p class="mt-3 max-w-85 text-sm text-muted">
             Once you book a spot, it'll show up here - with check-in, check-out, and cancel actions.
           </p>
           <a
             routerLink="/lots"
-            class="mt-6 flex min-h-11 items-center rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            class="btn btn-primary mt-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
             Find a spot near you
           </a>
@@ -74,13 +71,14 @@
     }
 
     @case ('list') {
-      <main class="px-4 py-8 md:px-8">
-        <h1 class="sr-only">My bookings</h1>
+      <main>
+        <div class="page-head"><div class="page-wrap"><h1 class="font-display">My bookings</h1><p class="page-sub">Check in, check out or cancel from here.</p></div></div>
+        <div class="page-body">
 
         @if (banner(); as message) {
           <p
             role="alert"
-            class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            class="alert alert-error text-red-700 mb-4"
           >
             {{ message }}
           </p>
@@ -91,25 +89,25 @@
             <li
               [attr.data-booking]="row.booking.bookingId"
               tabindex="-1"
-              class="relative flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-2xl border border-border bg-card p-5 focus:outline-none has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ink md:min-h-22"
+              class="ticket relative flex flex-wrap items-center gap-y-3 transition hover:-translate-y-0.5 focus:outline-none has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ink md:min-h-22"
             >
-              <div class="flex min-w-0 items-center gap-4 max-sm:basis-full">
+              <div class="flex min-w-0 flex-1 items-stretch gap-5 self-stretch max-md:basis-full">
                 <span
-                  class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-surface font-mono text-sm font-bold text-muted"
+                  class="ticket-stub min-h-24 w-24 shrink-0 rounded-l-2xl px-2 text-center font-mono text-lg font-semibold max-md:rounded-bl-none"
                 >
                   {{ row.badge }}
                 </span>
-                <div class="min-w-0">
+                <div class="min-w-0 self-center py-4 max-md:pr-4">
                   @if (row.linked) {
                     <a
                       data-title
                       [routerLink]="['/bookings', row.booking.bookingId]"
-                      class="text-base font-medium text-ink after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none"
+                      class="font-display text-xl font-bold text-ink after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none"
                     >
                       {{ row.title }}
                     </a>
                   } @else {
-                    <p class="text-base font-medium text-ink">{{ row.title }}</p>
+                    <p class="font-display text-xl font-bold text-ink">{{ row.title }}</p>
                   }
                   <p class="mt-1 flex flex-wrap gap-x-4 text-sm text-muted">
                     <span>{{ row.startTime }}</span>
@@ -121,10 +119,10 @@
                 </div>
               </div>
 
-              <div class="relative z-10 flex flex-wrap items-center gap-3 sm:justify-end">
+              <div class="relative z-10 flex flex-wrap items-center gap-3 px-5 py-4 max-md:w-full max-md:border-t max-md:border-border md:justify-end">
                 <div class="flex flex-col items-start gap-1">
                   <span
-                    class="inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs"
+                    class="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold"
                     [class]="pill[row.tone].pill"
                   >
                     <span
@@ -152,7 +150,7 @@
                       @case ('book-again') {
                         <a
                           [routerLink]="['/lots', row.booking.lotId]"
-                          class="flex min-h-9.5 items-center rounded-lg px-4 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                          class="btn px-4 focus-visible:outline-2 focus-visible:outline-offset-2"
                           [class]="actionClasses[action.kind]"
                         >
                           {{ action.label }}
@@ -161,7 +159,7 @@
                       @case ('view-receipt') {
                         <a
                           [routerLink]="['/bookings', row.booking.bookingId]"
-                          class="flex min-h-9.5 items-center rounded-lg px-4 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                          class="btn px-4 focus-visible:outline-2 focus-visible:outline-offset-2"
                           [class]="actionClasses[action.kind]"
                         >
                           {{ action.label }}
@@ -170,7 +168,7 @@
                       @default {
                         <button
                           type="button"
-                          class="min-h-9.5 cursor-pointer rounded-lg px-4 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                          class="btn px-4 focus-visible:outline-2 focus-visible:outline-offset-2"
                           [class]="actionClasses[action.kind]"
                           (click)="
                             action.key === 'check-in'
@@ -196,7 +194,7 @@
             type="button"
             (click)="showMore()"
             [attr.aria-disabled]="loadingMore()"
-            class="mt-4 min-h-11 cursor-pointer rounded-lg border border-border bg-card px-5 py-2.5 text-sm text-ink transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            class="btn btn-secondary mt-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
             {{ loadingMore() ? 'Loading...' : 'Show more' }}
           </button>
@@ -204,6 +202,7 @@
         @if (moreError()) {
           <p role="alert" class="mt-2 text-sm text-red-700">Could not load more. Please try again.</p>
         }
+      </div>
       </main>
     }
   }

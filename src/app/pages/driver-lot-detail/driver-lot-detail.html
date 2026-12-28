@@ -2,7 +2,7 @@
   <app-driver-nav activeTab="search-lots" />
 
   @if (lotLoading()) {
-    <main class="mx-auto flex max-w-6xl flex-wrap items-start gap-6 px-4 py-6 sm:px-8 sm:py-8 lg:gap-12">
+    <main class="page-body flex flex-wrap items-start gap-6 lg:gap-10">
       <div class="min-w-0 flex-1">
         <app-skeleton
           label="Loading lot…"
@@ -16,12 +16,12 @@
         </div>
       </div>
       <div
-        class="h-96 w-full shrink-0 animate-pulse rounded-2xl border border-border bg-card lg:w-[360px]"
+        class="card h-96 w-full shrink-0 animate-pulse lg:w-[360px]"
         aria-hidden="true"
       ></div>
     </main>
   } @else if (lotFailure() === 'not-found') {
-    <main class="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
+    <main class="page-body">
       <h1 class="text-2xl font-bold text-ink">Lot not found</h1>
       <p class="mt-2 text-sm text-muted">We couldn't find the lot you're looking for.</p>
       <a routerLink="/lots" class="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-link">
@@ -29,17 +29,17 @@
       </a>
     </main>
   } @else if (lotFailure() === 'rate-limited') {
-    <main class="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
+    <main class="page-body">
       <app-load-retry (retry)="retryLot()" />
       <a routerLink="/lots" class="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-link">
         Back to lots
       </a>
     </main>
   } @else if (lotFailure() === 'error') {
-    <main class="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
+    <main class="page-body">
       <p
         role="alert"
-        class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        class="alert alert-error text-red-700"
       >
         {{ lotError() }}
       </p>
@@ -48,34 +48,47 @@
       </a>
     </main>
   } @else if (lot(); as lot) {
-    <main class="mx-auto flex max-w-6xl flex-wrap items-start gap-6 px-4 py-6 sm:px-8 sm:py-8 lg:gap-12">
-      <section class="min-w-0 flex-1">
-        <p class="text-xs font-semibold uppercase tracking-wide text-muted">
+    <main>
+      <div class="page-head">
+        <div class="page-wrap">
+          <a routerLink="/lots" class="mb-3 inline-flex min-h-11 items-center gap-2 rounded text-sm font-semibold text-white/85 hover:text-white focus-visible:outline-2 focus-visible:outline-white">
+            <app-icon name="back" class="h-4 w-4" />
+            All lots
+          </a>
+          <h1 class="font-display">{{ lot.name }}</h1>
+          <p class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-base text-white/85">
+            <span class="flex items-center gap-2"><app-icon name="pin" class="h-5 w-5 text-accent" />{{ lot.address }}</span>
+            <span class="flex items-center gap-2"><app-icon name="clock" class="h-5 w-5 text-accent" />{{ hoursLabel() }}</span>
+            <span>
           {{ cityLabel() }}
           @if (distanceKm() !== null) {
             · {{ distanceKm()!.toFixed(1) }} km away
           }
-        </p>
-        <h1 class="mt-1 text-2xl font-bold text-ink">{{ lot.name }}</h1>
-        <p class="mt-1 text-base text-muted">{{ lot.address }} · {{ hoursLabel() }}</p>
+        </span>
+          </p>
+        </div>
+      </div>
+      <div class="page-body flex flex-wrap items-start gap-6 lg:gap-10">
+      <section class="min-w-0 flex-1 max-lg:basis-full">
 
         @if (lotClosed()) {
           <p
             role="alert"
-            class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            class="alert alert-error text-red-700 mt-4"
           >
             This lot is closed right now
           </p>
         }
 
-        <p class="mt-6 text-xs font-semibold tracking-wide text-muted">FILTER BY VEHICLE TYPE</p>
+        <p class="label">Vehicle type</p>
         <div class="mt-3 flex flex-wrap items-center gap-2">
           @for (option of vehicleTypeOptions; track option.value) {
             <button
               type="button"
               (click)="selectVehicleType(option.value)"
               [attr.aria-pressed]="option.value === selectedType()"
-              class="min-h-11 cursor-pointer rounded-full border px-4 py-1.5 text-sm"
+              class="chip rounded-full"
+              [class.font-semibold]="option.value === selectedType()"
               [class.border-accent]="option.value === selectedType()"
               [class.bg-accent]="option.value === selectedType()"
               [class.text-ink]="option.value === selectedType()"
@@ -89,15 +102,14 @@
         </div>
 
         @if (floors().length > 1) {
-          <p class="mt-6 text-xs font-semibold tracking-wide text-muted">PICK A SPOT</p>
-          <div class="mt-3 flex w-fit max-w-full flex-wrap items-center gap-1 rounded-lg border border-border bg-card p-1">
+          <h2 class="mt-7 text-2xl font-bold tracking-tight text-ink">Pick a spot</h2>
+          <div class="segment mt-3">
             @for (floor of floors(); track floor) {
               <button
                 type="button"
                 (click)="selectFloor(floor)"
                 [attr.aria-pressed]="floor === selectedFloor()"
-                class="min-h-11 cursor-pointer rounded-md px-4 py-1.5 text-sm"
-                [class.bg-surface]="floor === selectedFloor()"
+                [class.bg-accent]="floor === selectedFloor()"
                 [class.font-semibold]="floor === selectedFloor()"
                 [class.text-ink]="floor === selectedFloor()"
                 [class.text-muted]="floor !== selectedFloor()"
@@ -107,17 +119,15 @@
             }
           </div>
         } @else if (floors().length === 1) {
-          <p class="mt-6 text-xs font-semibold tracking-wide text-muted">
-            PICK A SPOT - FLOOR {{ floors()[0] }}
-          </p>
+          <h2 class="mt-7 text-2xl font-bold tracking-tight text-ink">Pick a spot on floor {{ floors()[0] }}</h2>
         } @else {
-          <p class="mt-6 text-xs font-semibold tracking-wide text-muted">PICK A SPOT</p>
+          <h2 class="mt-7 text-2xl font-bold tracking-tight text-ink">Pick a spot</h2>
         }
 
         @if (spotsError(); as message) {
           <p
             role="alert"
-            class="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            class="alert alert-error text-red-700 mt-3"
           >
             {{ message }}
           </p>
@@ -130,7 +140,7 @@
             [count]="12"
             [lines]="false"
             layout="grid grid-cols-4 gap-2.5 sm:grid-cols-6"
-            box="h-20 rounded-lg bg-card"
+            box="h-28 rounded-lg bg-card"
           />
         } @else if (spotsRateLimited()) {
           <app-load-retry class="mt-3" (retry)="retrySpots()" />
@@ -141,32 +151,43 @@
             No spots for this vehicle type{{ floors().length > 1 ? ' on this floor' : '' }}.
           </p>
         } @else {
-          <div class="mt-3 grid grid-cols-4 gap-2.5 sm:grid-cols-6">
+          <p class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted" aria-hidden="true">
+            <span class="flex items-center gap-2"><span class="h-4 w-4 rounded border border-control bg-line"></span>Free</span>
+            <span class="flex items-center gap-2"><span class="h-4 w-4 rounded bg-accent"></span>Your choice</span>
+            <span class="flex items-center gap-2"><app-car class="h-6 w-4" />Taken</span>
+          </p>
+          <div class="bay-row mt-4">
             @for (spot of visibleSpots(); track spot.spotId) {
-              <button
-                type="button"
-                (click)="selectSpot(spot)"
-                [disabled]="blockedReason(spot) !== null"
-                [attr.aria-pressed]="blockedReason(spot) === null ? spot.spotId === selectedSpot()?.spotId : null"
-                [attr.aria-label]="spotAriaLabel(spot)"
-                [attr.title]="blockedReason(spot)"
-                class="h-20 rounded-lg border-2 font-mono text-sm font-semibold text-ink disabled:cursor-not-allowed"
-                [class]="statusClass[spot.status]"
-                [class.opacity-50]="spot.status === 'Available' && blockedReason(spot) !== null"
-                [class.border-ink]="spot.spotId === selectedSpot()?.spotId"
-                [class.border-transparent]="spot.spotId !== selectedSpot()?.spotId"
-              >
-                {{ spot.spotNumber }}
-              </button>
+              <div class="bay">
+                <button
+                  type="button"
+                  (click)="selectSpot(spot)"
+                  [disabled]="blockedReason(spot) !== null"
+                  [attr.aria-pressed]="blockedReason(spot) === null ? spot.spotId === selectedSpot()?.spotId : null"
+                  [attr.aria-label]="spotAriaLabel(spot)"
+                  [attr.title]="blockedReason(spot)"
+                  class="bay-pad relative font-mono text-ink focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-link enabled:cursor-pointer disabled:cursor-not-allowed"
+                  [class]="spot.spotId === selectedSpot()?.spotId ? 'bg-accent' : statusClass[spot.status]"
+                  [class.opacity-50]="spot.status === 'Available' && blockedReason(spot) !== null"
+                >
+                  @if (spot.status !== 'Available') {
+                    <app-car class="absolute inset-0" [seed]="spot.spotId" />
+                  }
+                  <span [class]="spot.status === 'Available' ? 'text-base' : 'relative rounded bg-line px-1.5 text-xs'">{{ spot.spotNumber }}</span>
+                </button>
+              </div>
             }
           </div>
         }
       </section>
 
-      <aside class="w-full shrink-0 rounded-2xl border border-border bg-card p-4 sm:p-6 lg:w-[360px]">
-        <h2 class="text-lg font-semibold text-ink">Booking summary</h2>
+      <aside class="ticket w-full shrink-0 lg:sticky lg:top-6 lg:w-[380px]">
+        <div class="flex items-center justify-between gap-4 rounded-t-2xl bg-accent px-6 py-5 text-ink">
+          <h2 class="text-xl font-bold">Your ticket</h2>
+          <span class="font-display text-3xl font-bold" aria-hidden="true">{{ selectedSpot()?.spotNumber ?? 'P' }}</span>
+        </div>
 
-        <dl class="mt-4 flex flex-col gap-4 text-sm">
+        <dl class="flex flex-col gap-4 border-t-2 border-dashed border-ink/40 px-6 pt-5 text-base">
           <div class="flex items-center justify-between">
             <dt class="text-muted">Spot</dt>
             <dd class="font-mono text-ink">
@@ -187,7 +208,7 @@
                 <button
                   type="button"
                   (click)="retryVehicles()"
-                  class="mt-1 ml-auto block min-h-11 cursor-pointer rounded-lg border border-border bg-card px-5 py-2.5 text-sm text-ink transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  class="btn btn-secondary mt-1 ml-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                 >
                   Retry
                 </button>
@@ -199,7 +220,7 @@
                   id="vehicleChoice"
                   data-vehicle-choice
                   (change)="chooseVehicle($any($event.target).value)"
-                  class="min-h-11 max-w-full cursor-pointer rounded-lg border border-control bg-card px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  class="field max-w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                 >
                   @for (option of vehiclesOfType(); track option.vehicleId) {
                     <option
@@ -211,7 +232,7 @@
                   }
                 </select>
               } @else if (selectedVehicle(); as vehicle) {
-                <span data-single-vehicle>{{ formatPlate(vehicle.plateNumber) }}</span>
+                <span data-single-vehicle class="font-mono">{{ formatPlate(vehicle.plateNumber) }}</span>
               } @else {
                 <span class="text-sm text-muted">No vehicle for this type</span>
                 <a
@@ -235,7 +256,7 @@
                 (click)="changeHours(-1)"
                 [disabled]="hours() <= minHours"
                 aria-label="Decrease hours"
-                class="h-11 w-11 cursor-pointer rounded-full border border-border text-ink disabled:opacity-40"
+                class="h-11 w-11 cursor-pointer rounded-full border border-control text-xl text-ink transition-colors enabled:hover:border-ink enabled:hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-40"
               >
                 −
               </button>
@@ -245,7 +266,7 @@
                 (click)="changeHours(1)"
                 [disabled]="hours() >= maxHours"
                 aria-label="Increase hours"
-                class="h-11 w-11 cursor-pointer rounded-full border border-border text-ink disabled:opacity-40"
+                class="h-11 w-11 cursor-pointer rounded-full border border-control text-xl text-ink transition-colors enabled:hover:border-ink enabled:hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-40"
               >
                 +
               </button>
@@ -263,9 +284,9 @@
           </div>
         </dl>
 
-        <div class="mt-4 flex items-center justify-between border-t border-border pt-4">
+        <div class="mx-6 mt-5 flex items-center justify-between border-t border-border pt-4">
           <span class="text-base text-ink">Estimated total ({{ hours() }} {{ hours() === 1 ? 'hr' : 'hrs' }})</span>
-          <span class="text-2xl font-bold text-ink">
+          <span class="font-mono text-3xl font-medium text-ink">
             @if (estimatedTotal() !== null) {
               ₹{{ estimatedTotal() }}
             } @else {
@@ -278,11 +299,12 @@
           type="button"
           (click)="continueToReview()"
           [disabled]="!canContinue()"
-          class="mt-4 w-full rounded-lg bg-accent px-4 py-3 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+          class="btn btn-primary mx-6 mt-5 mb-6 min-h-13 w-[calc(100%-3rem)] text-base"
         >
           Continue to review
         </button>
       </aside>
+      </div>
     </main>
   }
 </div>

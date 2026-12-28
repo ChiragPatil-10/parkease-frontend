@@ -9,6 +9,7 @@ import { NotificationService } from '../../services/notification.service';
 import { DriverNav } from '../../shared/components/driver-nav/driver-nav';
 import { formatNotificationFullTime, formatNotificationTime } from './notification-time';
 import { LoadRetry } from '../../shared/components/load-retry/load-retry';
+import { Icon } from '../../shared/components/icon/icon';
 
 export type NotificationsState = 'loaded' | 'loading' | 'empty' | 'error' | 'rate-limited';
 
@@ -58,7 +59,7 @@ function isValidDate(iso: string): boolean {
 
 @Component({
   selector: 'app-driver-notifications',
-  imports: [DriverNav, RouterLink, LoadRetry],
+  imports: [DriverNav, RouterLink, LoadRetry, Icon],
   templateUrl: './driver-notifications.html',
   styleUrl: './driver-notifications.css',
 })

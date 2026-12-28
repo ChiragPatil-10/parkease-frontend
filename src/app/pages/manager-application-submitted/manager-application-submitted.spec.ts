@@ -54,7 +54,7 @@ describe('ManagerApplicationSubmitted', () => {
 
   it('links back to /login', () => {
     const fixture = createFixtureWithState(undefined);
-    const link: HTMLAnchorElement = (fixture.nativeElement as HTMLElement).querySelector('a')!;
-    expect(link.getAttribute('href')).toBe('/login');
+    const link: HTMLAnchorElement = (fixture.nativeElement as HTMLElement).querySelector('a[href="/login"]')!;
+    expect(link.textContent?.trim()).toBeTruthy();
   });
 });

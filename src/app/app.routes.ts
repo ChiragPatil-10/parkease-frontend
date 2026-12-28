@@ -5,7 +5,7 @@ import { roleGuard } from './core/guards/role.guard';
 import { UserRole } from './models/auth/user-role.enum';
 
 export const routes: Routes = [
-  { path: '', loadComponent: () => import('./pages/login/login').then((m) => m.Login), canActivate: [guestGuard] },
+  { path: '', loadComponent: () => import('./pages/landing/landing').then((m) => m.Landing), canActivate: [guestGuard] },
   { path: 'login', loadComponent: () => import('./pages/login/login').then((m) => m.Login), canActivate: [guestGuard] },
   { path: 'register', loadComponent: () => import('./pages/register-driver/register-driver').then((m) => m.RegisterDriver), canActivate: [guestGuard] },
   { path: 'register-manager', loadComponent: () => import('./pages/register-manager/register-manager').then((m) => m.RegisterManager), canActivate: [guestGuard] },

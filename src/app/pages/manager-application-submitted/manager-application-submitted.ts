@@ -1,6 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ApplicationStatus } from '../../models/auth/application-status.enum';
+import { AuthShell } from '../../shared/components/auth-shell/auth-shell';
+import { Icon } from '../../shared/components/icon/icon';
 
 export interface ManagerApplicationSubmittedState {
   fullName: string;
@@ -17,7 +19,7 @@ const STATUS_DISPLAY: Record<ApplicationStatus, string> = {
 
 @Component({
   selector: 'app-manager-application-submitted',
-  imports: [RouterLink],
+  imports: [RouterLink, AuthShell, Icon],
   templateUrl: './manager-application-submitted.html',
   styleUrl: './manager-application-submitted.css',
 })

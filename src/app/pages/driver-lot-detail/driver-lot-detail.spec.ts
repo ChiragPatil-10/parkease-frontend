@@ -379,7 +379,7 @@ describe('DriverLotDetail', () => {
     it('shows the single-floor label when there is one floor', async () => {
       const { text, el } = await open();
 
-      expect(text()).toContain('PICK A SPOT - FLOOR 1');
+      expect(text()).toContain('Pick a spot on floor 1');
       expect(el.querySelector('button[aria-pressed][class*="px-4 py-1.5"]:not(.rounded-full)')).toBeNull();
     });
 
@@ -387,7 +387,7 @@ describe('DriverLotDetail', () => {
       const floor2 = spot({ spotId: 's6', spotNumber: 'B-01', floor: 2 });
       const { el, text } = await open({ spots: [floor2, ...SPOTS] });
 
-      expect(text()).not.toContain('PICK A SPOT - FLOOR');
+      expect(text()).not.toContain('Pick a spot on floor');
       expect(button(el, 'Floor 1').getAttribute('aria-pressed')).toBe('true');
       expect(spotButton(el, 'B-01')).toBeNull();
 
@@ -407,10 +407,10 @@ describe('DriverLotDetail', () => {
       });
       const { el, text } = await open({ spots: [heavy, ...SPOTS] });
 
-      expect(text()).toMatch(/PICK A SPOT .* FLOOR 1/);
+      expect(text()).toMatch(/Pick a spot on floor 1/);
       await click(el, button(el, 'Heavy'));
 
-      expect(text()).toMatch(/PICK A SPOT .* FLOOR 2/);
+      expect(text()).toMatch(/Pick a spot on floor 2/);
       expect(spotButton(el, 'H-01')).toBeTruthy();
       expect(text()).not.toContain('No spots for this vehicle type');
     });

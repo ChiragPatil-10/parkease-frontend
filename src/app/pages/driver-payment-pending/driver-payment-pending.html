@@ -1,5 +1,18 @@
-<main class="flex min-h-screen items-center justify-center bg-surface px-4 py-8">
-  <div class="w-full max-w-115 rounded-2xl border border-border bg-card p-10 text-center max-sm:p-6">
+<main class="flex min-h-screen items-center justify-center bg-asphalt bg-cover bg-center px-4 py-8" style="background-image: linear-gradient(rgb(43 45 49 / 0.55), rgb(43 45 49 / 0.55)), url('/art/car-park.svg')">
+  <div class="ticket w-full max-w-120 text-center">
+    <div class="overflow-hidden rounded-t-2xl bg-accent" aria-hidden="true">
+      <svg aria-hidden="true" viewBox="0 0 480 170" class="block w-full">
+        <rect y="138" width="480" height="32" fill="var(--color-asphalt)" />
+        <path d="M0 154H480" stroke="var(--color-line)" stroke-width="3" stroke-dasharray="22 16" />
+        <g class="gate-arm" [class.gate-open]="state() === 'confirmed'">
+          <rect x="100" y="77" width="290" height="16" rx="8" fill="#fff" />
+          <path d="M150 77h30v16h-30zM214 77h30v16h-30zM278 77h30v16h-30zM342 77h30v16h-30z" fill="#b8402f" />
+        </g>
+        <rect x="78" y="62" width="46" height="80" rx="7" fill="var(--color-ink)" />
+        <circle cx="101" cy="85" r="9" [attr.fill]="state() === 'confirmed' ? '#4ade80' : state() === 'cancelled' ? '#f87171' : 'var(--color-accent)'" />
+      </svg>
+    </div>
+    <div class="border-t-2 border-dashed border-ink/40 p-8 max-sm:p-6">
     @if (state() === 'pending' || state() === 'loading') {
       <svg
         class="spinner mx-auto h-14 w-14 text-accent"
@@ -30,7 +43,7 @@
     <h1
       #heading
       tabindex="-1"
-      class="font-display text-lg font-medium text-ink focus:outline-none"
+      class="font-display text-3xl leading-tight font-bold tracking-tight text-ink focus:outline-none"
       [class.mt-5]="hasIcon()"
     >
       {{ title() }}
@@ -38,10 +51,10 @@
 
     @switch (state()) {
       @case ('loading') {
-        <p class="mt-4 text-sm text-muted">One moment while we check this booking.</p>
+        <p class="mt-3 text-base text-muted">One moment while we check this booking.</p>
       }
       @case ('waiting') {
-        <p class="mt-4 text-sm text-muted">
+        <p class="mt-3 text-base text-muted">
           This booking has not been paid yet. Open the booking to pay or cancel it.
         </p>
         @if (countdownText(); as countdown) {
@@ -51,7 +64,7 @@
         }
       }
       @case ('pending') {
-        <p class="mt-4 text-sm text-muted">
+        <p class="mt-3 text-base text-muted">
           Hang tight while we verify your payment. This usually takes a few seconds, occasionally
           a bit longer. Don't close this page.
         </p>
@@ -68,28 +81,28 @@
         }
       }
       @case ('confirmed') {
-        <p class="mt-4 text-sm text-muted">Your payment went through and your spot is reserved.</p>
+        <p class="mt-3 text-base text-muted">Your payment went through and your spot is reserved.</p>
       }
       @case ('cancelled') {
-        <p class="mt-4 text-sm text-muted">
+        <p class="mt-3 text-base text-muted">
           Your spot was released. If you were charged, the amount will be refunded.
         </p>
       }
       @case ('timed-out') {
-        <p class="mt-4 text-sm text-muted">
+        <p class="mt-3 text-base text-muted">
           We're still waiting to hear back. Your booking keeps processing on our side, so you can
           check again in a moment.
         </p>
       }
       @case ('other') {
-        <p class="mt-4 text-sm text-muted">There is nothing left to pay for this booking.</p>
+        <p class="mt-3 text-base text-muted">There is nothing left to pay for this booking.</p>
       }
     }
 
     @if (showBanner()) {
       <p
         role="alert"
-        class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        class="alert alert-error text-red-700 mt-4"
       >
         We're having trouble checking your booking. Retrying...
       </p>
@@ -132,7 +145,7 @@
         <a
           data-open-booking
           [routerLink]="['/bookings', bookingId]"
-          class="mt-6 flex w-full items-center justify-center rounded-lg bg-accent px-4 py-3 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          class="btn btn-primary mt-6 w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           Open booking to pay or cancel
         </a>
@@ -140,13 +153,13 @@
       @case ('confirmed') {
         <a
           [routerLink]="['/bookings', bookingId]"
-          class="mt-6 flex w-full items-center justify-center rounded-lg bg-accent px-4 py-3 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          class="btn btn-primary mt-6 w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           View booking
         </a>
         <a
           routerLink="/lots"
-          class="mt-3 flex w-full items-center justify-center rounded-lg border border-border bg-card px-4 py-3 text-sm text-ink transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          class="btn btn-secondary mt-3 w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           Find more parking
         </a>
@@ -157,7 +170,7 @@
           (click)="checkAgain()"
           [disabled]="checking()"
           [attr.aria-busy]="checking()"
-          class="mt-6 flex w-full cursor-pointer items-center justify-center rounded-lg bg-accent px-4 py-3 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-60"
+          class="btn btn-primary mt-6 w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           {{ checking() ? 'Checking…' : 'Check again' }}
         </button>
@@ -171,7 +184,7 @@
       @case ('cancelled') {
         <a
           routerLink="/lots"
-          class="mt-6 flex w-full items-center justify-center rounded-lg bg-accent px-4 py-3 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          class="btn btn-primary mt-6 w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           Find parking
         </a>
@@ -179,7 +192,7 @@
       @case ('other') {
         <a
           routerLink="/lots"
-          class="mt-6 flex w-full items-center justify-center rounded-lg bg-accent px-4 py-3 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          class="btn btn-primary mt-6 w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           Find parking
         </a>
@@ -187,7 +200,7 @@
       @case ('not-found') {
         <a
           routerLink="/lots"
-          class="mt-6 flex w-full items-center justify-center rounded-lg bg-accent px-4 py-3 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          class="btn btn-primary mt-6 w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           Find parking
         </a>
@@ -195,5 +208,6 @@
     }
 
     <p class="sr-only" role="status" aria-live="polite">{{ statusText() }}</p>
+  </div>
   </div>
 </main>

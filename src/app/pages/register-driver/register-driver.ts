@@ -7,13 +7,14 @@ import { AuthService } from '../../services/auth.service';
 import { serverFieldErrors } from '../../shared/auth-form';
 import { ApiResponse } from '../../models/api-response.model';
 import { AuthResponse, RegisterDriverRequest } from '../../models/auth/auth.model';
+import { AuthShell } from '../../shared/components/auth-shell/auth-shell';
 
 const PASSWORD_COMPLEXITY_PATTERN = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).+$/;
 const PHONE_PATTERN = /^[0-9+\-\s]{5,20}$/;
 
 @Component({
   selector: 'app-register-driver',
-  imports: [FormField, FormRoot, RouterLink],
+  imports: [FormField, FormRoot, RouterLink, AuthShell],
   templateUrl: './register-driver.html',
   styleUrl: './register-driver.css',
 })

@@ -400,7 +400,7 @@ describe('DriverLots', () => {
       expect(c.cityLots()).toEqual([CITY_LOT]);
       expect(c.cityLotsCount()).toBe(12);
       const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-      expect(text).toContain('12 LOTS IN BENGALURU');
+      expect(text).toContain('12 lots in Bengaluru');
       expect(text).toContain('₹35/hr');
       expect(text).toContain('4 available');
     });
@@ -434,10 +434,10 @@ describe('DriverLots', () => {
       fixture.detectChanges();
 
       const el = fixture.nativeElement as HTMLElement;
-      expect(el.textContent).toContain('2 LOTS IN BENGALURU');
+      expect(el.textContent).toContain('2 lots in Bengaluru');
       c.cityLotsCount.set(1);
       fixture.detectChanges();
-      expect(el.textContent).toContain('1 LOT IN BENGALURU');
+      expect(el.textContent).toContain('1 lot in Bengaluru');
       const cards = Array.from(el.querySelectorAll('[data-city-lot]'));
       expect(cards).toHaveLength(2);
       expect(cards[0].querySelector('[data-closed]')).toBeNull();
@@ -456,7 +456,7 @@ describe('DriverLots', () => {
       fixture.detectChanges();
 
       const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-      expect(text).toContain('0 LOTS IN NOWHERE');
+      expect(text).toContain('0 lots in Nowhere');
       expect(text).toContain('No lots found for Nowhere');
 
       const el = fixture.nativeElement as HTMLElement;
@@ -586,19 +586,18 @@ describe('DriverLots', () => {
       return fixture.nativeElement as HTMLElement;
     }
 
-    it('shows the nearby lots without a made-up map', async () => {
+    it('shows the nearby lots on a map and in the list', async () => {
       const el = await granted();
-      expect(el.querySelector('[data-map]')).toBeNull();
+      expect(el.querySelector('app-lot-map [data-map]')).not.toBeNull();
       expect(el.querySelector('[data-results]')!.textContent).toContain(NEARBY_LOT.name);
     });
 
-    it('uses the page width, with two columns only at lg', async () => {
+    it('uses the full width on a phone, with one lot per row', async () => {
       const results = (await granted()).querySelector('[data-results]')!;
       expect(results.classList).toContain('w-full');
-      expect(results.classList).toContain('max-w-6xl');
       const list = results.querySelector('a')!.parentElement!;
       expect(list.classList).toContain('grid-cols-1');
-      expect(list.classList).toContain('lg:grid-cols-2');
+      expect(results.closest('main')!.className).toContain('lg:grid-cols-');
     });
   });
 });

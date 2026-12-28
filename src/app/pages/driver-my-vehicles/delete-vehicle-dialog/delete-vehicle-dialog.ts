@@ -6,7 +6,7 @@ import { DialogBehavior } from '../dialog-behavior.directive';
   imports: [DialogBehavior],
   template: `
     <div
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-ink/65 p-4"
       (click)="onBackdropClick($event)"
     >
       <div
@@ -18,7 +18,7 @@ import { DialogBehavior } from '../dialog-behavior.directive';
         aria-labelledby="delete-vehicle-title"
         aria-describedby="delete-vehicle-body"
         tabindex="-1"
-        class="w-full max-w-110 rounded-2xl bg-card p-7 shadow-2xl outline-none"
+        class="w-full max-w-110 rounded-2xl border-t-8 border-accent bg-card p-7 shadow-2xl outline-none"
       >
         <div
           aria-hidden="true"
@@ -26,11 +26,11 @@ import { DialogBehavior } from '../dialog-behavior.directive';
         >
           !
         </div>
-        <h2 id="delete-vehicle-title" class="mt-4 text-xl font-bold text-ink">
+        <h2 id="delete-vehicle-title" class="mt-4 text-2xl font-bold tracking-tight text-ink">
           {{ refusal() ? "This vehicle can't be deleted yet" : 'Delete this vehicle?' }}
         </h2>
         <div id="delete-vehicle-body">
-          <p class="mt-2 text-sm text-muted">
+          <p class="mt-2 text-base text-muted">
             <span class="font-medium text-ink">{{ plate() }}</span>
             ({{ name() }}) {{ refusal() ? 'was not deleted.' : 'will be removed from your account.' }}
           </p>
@@ -45,7 +45,7 @@ import { DialogBehavior } from '../dialog-behavior.directive';
           @if (error(); as error) {
             <p
               role="alert"
-              class="mt-4 rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700"
+              class="alert alert-error text-red-700 mt-4"
             >
               {{ error }}
             </p>

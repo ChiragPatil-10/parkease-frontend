@@ -1,24 +1,38 @@
 <app-nav-shell>
-    @for (item of navItems; track item.tab) {
-      <a
-        [routerLink]="item.route"
-        class="cursor-pointer max-md:flex max-md:min-h-11 max-md:items-center"
-        [class.font-semibold]="item.tab === activeTab()"
-        [class.text-ink]="item.tab === activeTab()"
-        [class.text-muted]="item.tab !== activeTab()"
-      >
-        {{ item.label }}
-      </a>
-    }
+  @for (item of navItems; track item.tab) {
     <a
-      routerLink="/profile"
-      data-profile
-      class="cursor-pointer max-md:flex max-md:min-h-11 max-md:items-center"
-      [class.font-semibold]="activeTab() === 'profile'"
-      [class.text-ink]="activeTab() === 'profile'"
-      [class.text-muted]="activeTab() !== 'profile'"
+      [routerLink]="item.route"
+      class="flex min-h-11 items-center gap-2 rounded-lg px-3.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      [class.bg-accent]="item.tab === activeTab()"
+      [class.font-semibold]="item.tab === activeTab()"
+      [class.text-ink]="item.tab === activeTab()"
+      [class.hover:bg-white/10]="!(item.tab === activeTab())"
+      [class.text-white/85]="!(item.tab === activeTab())"
     >
-      Profile
+      <app-icon [name]="item.icon" class="h-5 w-5" />
+      {{ item.label }}
     </a>
-    <button type="button" class="cursor-pointer text-muted max-md:flex max-md:min-h-11 max-md:items-center" (click)="logOut()">Log out</button>
+  }
+  <span class="mx-2 h-6 w-px bg-white/25 max-lg:my-2 max-lg:h-px max-lg:w-auto" aria-hidden="true"></span>
+  <a
+    routerLink="/profile"
+    data-profile
+    class="flex min-h-11 items-center gap-2 rounded-lg px-3.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+    [class.bg-accent]="activeTab() === 'profile'"
+    [class.font-semibold]="activeTab() === 'profile'"
+    [class.text-ink]="activeTab() === 'profile'"
+    [class.hover:bg-white/10]="!(activeTab() === 'profile')"
+    [class.text-white/85]="!(activeTab() === 'profile')"
+  >
+    <app-icon name="user" class="h-5 w-5" />
+    Profile
+  </a>
+  <button
+    type="button"
+    class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3.5 text-white/85 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+    (click)="logOut()"
+  >
+    <app-icon name="logout" class="h-5 w-5" />
+    Log out
+  </button>
 </app-nav-shell>
