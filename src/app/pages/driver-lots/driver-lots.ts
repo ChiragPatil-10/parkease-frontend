@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -8,6 +8,7 @@ import { ParkingLotService } from '../../services/parkinglot.service';
 import { LotResponse, NearbyLot } from '../../models/lot.model';
 import { LoadRetry } from '../../shared/components/load-retry/load-retry';
 import { Skeleton } from '../../shared/components/skeleton/skeleton';
+import { LotMap, MapLot } from '../../shared/components/lot-map/lot-map';
 
 type RadiusKm = 1 | 2 | 5 | 10;
 
@@ -30,9 +31,14 @@ interface Coordinates {
   longitude: number;
 }
 
+function toMapLot(lot: NearbyLot | LotResponse): MapLot {
+  const { lotId, name, latitude, longitude } = lot;
+  return { lotId, name, latitude, longitude, label: `₹${lot.minPricePerHour}` };
+}
+
 @Component({
   selector: 'app-driver-lots',
-  imports: [DriverNav, RouterLink, LoadRetry, Skeleton],
+  imports: [DriverNav, RouterLink, LoadRetry, Skeleton, LotMap],
   templateUrl: './driver-lots.html',
   styleUrl: './driver-lots.css',
 })
@@ -63,6 +69,12 @@ export class DriverLots implements OnInit {
   protected readonly searchError = signal<string | null>(null);
   protected readonly emptySearch = signal(false);
 
+  /** The lot under the mouse or keyboard focus in the list; its marker lights up. */
+  protected readonly activeLotId = signal<string | null>(null);
+  protected readonly here = signal<Coordinates | null>(null);
+  protected readonly nearbyOnMap = computed(() => this.nearbyLots().map(toMapLot));
+  protected readonly cityOnMap = computed(() => this.cityLots().map(toMapLot));
+
   private coords: Coordinates | null = null;
   private nearbyRequestId = 0;
   private searchRequestId = 0;
@@ -77,6 +89,7 @@ export class DriverLots implements OnInit {
       if (status?.state === 'granted') {
         const position = await this.getPosition();
         this.coords = position;
+        this.here.set(position);
         this.locationGranted.set(true);
         this.resolvingPermission.set(false);
         await this.loadNearby();
@@ -93,6 +106,7 @@ export class DriverLots implements OnInit {
     this.locationHint.set(null);
     try {
       this.coords = await this.getPosition();
+      this.here.set(this.coords);
     } catch {
       this.locationHint.set(LOCATION_BLOCKED_HINT);
       return;
@@ -101,6 +115,15 @@ export class DriverLots implements OnInit {
     }
     this.locationGranted.set(true);
     await this.loadNearby();
+  }
+
+  /** A marker does the same as its card in the list. */
+  protected openLot(lotId: string): void {
+    const distanceKm = this.nearbyLots().find((lot) => lot.lotId === lotId)?.distanceKm;
+    void this.router.navigate(
+      ['/lots', lotId],
+      distanceKm === undefined ? {} : { state: { distanceKm } },
+    );
   }
 
   protected retryNearby(): void {

@@ -7,10 +7,11 @@ import { AuthService } from '../../services/auth.service';
 import { ApiResponse } from '../../models/api-response.model';
 import { AuthResponse } from '../../models/auth/auth.model';
 import { LOGIN_NOTICES, LOGIN_NOTICE_STATE, isLoginNoticeKey } from '../../shared/login-notice';
+import { AuthShell } from '../../shared/components/auth-shell/auth-shell';
 
 @Component({
   selector: 'app-login',
-  imports: [FormField, FormRoot, RouterLink],
+  imports: [FormField, FormRoot, RouterLink, AuthShell],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })

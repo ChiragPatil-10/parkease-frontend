@@ -45,6 +45,6 @@ describe('ConfirmDialog', () => {
     const red = create({ title: 'T', confirmLabel: 'Go', destructive: true }).nativeElement as HTMLElement;
     expect(red.querySelectorAll('button')[1].className).toContain('bg-red-700');
     const accent = create({ title: 'T', confirmLabel: 'Go' }).nativeElement as HTMLElement;
-    expect(accent.querySelectorAll('button')[1].className).toContain('bg-accent');
+    expect(accent.querySelectorAll('button')[1].className).toContain('bg-ink');
   });
 });

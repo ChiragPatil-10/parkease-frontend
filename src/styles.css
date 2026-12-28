@@ -11,6 +11,7 @@
 @import '@fontsource/inter/latin-600.css';
 
 @import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css' layer(base);
 
 /*
  * Arial, resized to the measures of the web fonts, so the text does not move when they arrive.
@@ -36,16 +37,25 @@
 
 /* ParkEase design tokens - established on the Login page (first page built). */
 @theme {
-  --color-surface: #eae6df;
+  --color-surface: #f4f5f7;
   --color-card: #ffffff;
   --color-accent: #f6b93b;
   --color-accent-hover: #e5a82c;
-  --color-ink: #1a1a1a;
-  --color-muted: #5b6270;
-  --color-border: #e2e0dc;
+  --color-ink: #14181f;
+  --color-muted: #566070;
+  --color-border: #dde1e6;
   --color-link: #1d4ed8;
-  /* NEW: border of form controls only (input, select, textarea, radio pills). 3.87:1 on card, 3.11:1 on surface. */
-  --color-control: #7c828c;
+  /* Border of form controls only (input, select, textarea, radio pills): at least 3:1 on card and surface. */
+  --color-control: #7a828e;
+  /* The parking lot. Amber (accent) means one thing: this spot is yours. */
+  --color-asphalt: #2f3640;
+  --color-asphalt-light: #353d49;
+  --color-line: #eef1f4;
+  --color-accent-soft: #fdf5e3;
+
+  /* Tighter corners than the Tailwind defaults. */
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.625rem;
 
   --font-display: 'Space Grotesk', 'Space Grotesk Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -62,6 +72,124 @@
 
 body {
   background-color: var(--color-surface);
+}
+
+/*
+ * Shared look of all pages. In the components layer, so a utility class on the element always wins.
+ * Page = .page-head (the title) + .page-body.
+ */
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-transparent px-5 py-2.5 text-sm font-semibold text-ink transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-ink text-white hover:bg-asphalt-light;
+  }
+  .btn-secondary {
+    @apply border-control/50 bg-card hover:border-ink hover:bg-surface/50;
+  }
+  .btn-danger {
+    @apply bg-card hover:bg-red-50;
+  }
+
+  .label {
+    @apply block text-sm font-semibold text-ink;
+  }
+  .field {
+    @apply min-h-12 w-full rounded-xl border border-control bg-card px-3.5 py-2.5 text-base text-ink transition-colors placeholder:text-muted hover:border-ink;
+  }
+
+  .card {
+    @apply rounded-2xl border border-border bg-card;
+    box-shadow: 0 1px 2px rgb(20 24 31 / 0.05);
+  }
+  a.card {
+    @apply transition-colors hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink;
+  }
+
+  .alert {
+    @apply rounded-xl border px-4 py-3 text-sm;
+  }
+  .alert-error {
+    @apply border-red-200 bg-red-50 text-red-700;
+  }
+  .alert-ok {
+    @apply border-green-300 bg-green-50 text-green-800;
+  }
+  .alert-note {
+    @apply border-accent bg-accent-soft text-ink;
+  }
+
+  .page-wrap {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-8;
+  }
+  .page-body {
+    @apply mx-auto w-full max-w-6xl px-4 py-8 sm:px-8;
+  }
+  .page-head h1 {
+    @apply text-3xl leading-tight font-semibold tracking-tight break-words text-ink;
+  }
+  .page-head .page-wrap {
+    @apply pt-8 pb-6;
+  }
+  .page-head + .page-body {
+    @apply pt-0;
+  }
+  .page-sub {
+    @apply mt-1.5 max-w-xl text-base text-muted;
+  }
+
+  /* Segmented control: floors, tabs. The chosen part is ink. */
+  .segment {
+    @apply inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-border bg-card p-1;
+  }
+  .segment > button {
+    @apply min-h-11 cursor-pointer rounded-lg px-4 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink;
+  }
+  .chip {
+    @apply min-h-11 cursor-pointer rounded-full border px-4 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink;
+  }
+
+  /* A booking: a card whose .ticket-stub shows the spot. */
+  .ticket {
+    @apply relative rounded-2xl border border-border bg-card;
+    box-shadow: 0 1px 2px rgb(20 24 31 / 0.05);
+  }
+  .ticket-stub {
+    @apply relative flex flex-col items-center justify-center border-r border-border bg-surface text-ink;
+  }
+
+  /* Floor plan: rows of spots between painted lines. */
+  .bay-row {
+    @apply grid grid-cols-4 gap-y-6 rounded-2xl border border-border bg-card p-3 sm:grid-cols-6 sm:p-5;
+  }
+  .bay {
+    @apply h-24 border-x border-control/50 p-1.5;
+    margin-inline: -0.5px;
+  }
+  .bay-pad {
+    @apply flex h-full w-full flex-col items-center justify-center gap-1 rounded-md font-mono text-sm font-medium transition-colors;
+  }
+  .plate {
+    @apply inline-flex rounded-md border border-control bg-card px-3 py-1.5 font-mono text-lg font-medium whitespace-nowrap text-ink;
+  }
+
+  .data-table {
+    @apply w-full table-fixed text-left text-sm text-ink;
+  }
+  .data-table thead {
+    @apply border-b border-border bg-surface/60;
+  }
+  .data-table th {
+    @apply px-5 py-3.5 text-sm font-semibold text-muted;
+  }
+  .data-table tbody tr {
+    @apply border-t border-border transition-colors hover:bg-surface/70;
+  }
+
+  .empty {
+    @apply flex flex-col items-center rounded-2xl border border-border bg-card px-6 py-14 text-center;
+  }
 }
 
 /*

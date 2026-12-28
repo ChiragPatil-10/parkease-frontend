@@ -19,6 +19,7 @@ import {
   serverFieldErrors,
   serverMessage,
 } from '../../shared/auth-form';
+import { AuthShell } from '../../shared/components/auth-shell/auth-shell';
 
 export const FORGOT_SUCCESS_MESSAGE =
   'If an account exists for this email, a reset link has been sent.';
@@ -27,7 +28,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 @Component({
   selector: 'app-forgot-password',
-  imports: [FormField, FormRoot, RouterLink],
+  imports: [FormField, FormRoot, RouterLink, AuthShell],
   templateUrl: './forgot-password.html',
   styleUrl: './forgot-password.css',
 })

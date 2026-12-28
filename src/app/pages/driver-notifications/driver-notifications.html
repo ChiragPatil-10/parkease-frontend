@@ -1,15 +1,16 @@
 <div class="flex min-h-screen flex-col bg-surface">
   <app-driver-nav activeTab="notifications" />
 
-  <main class="px-4 py-8 md:px-8">
-    <h1 class="font-display text-2xl font-bold text-ink">Notifications</h1>
+  <main>
+    <div class="page-head"><div class="page-wrap"><h1 class="font-display">Notifications</h1><p class="page-sub">Updates about your bookings and payments.</p></div></div>
+    <div class="page-body">
 
     @switch (state()) {
       @case ('loading') {
-        <ul class="mt-6 flex flex-col gap-4" aria-hidden="true">
+        <ul class="flex flex-col gap-3" aria-hidden="true">
           @for (i of skeletonRows; track i) {
             <li
-              class="flex animate-pulse items-start gap-3 rounded-2xl border border-border bg-card p-5"
+              class="card flex animate-pulse items-start gap-3 p-5"
             >
               <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-surface"></span>
               <span class="flex flex-1 flex-col gap-2">
@@ -25,7 +26,7 @@
       @case ('error') {
         <p
           role="alert"
-          class="mt-6 max-w-120 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          class="alert alert-error text-red-700 mt-6 max-w-120"
         >
           Could not load notifications.
           <button
@@ -43,8 +44,8 @@
       }
 
       @case ('empty') {
-        <div class="mt-16 flex flex-col items-center text-center">
-          <p class="text-base font-medium text-ink">No notifications yet.</p>
+        <div class="empty">
+          <p class="font-display text-2xl font-bold text-ink">No notifications yet.</p>
           <p class="mt-2 max-w-85 text-sm text-muted">
             We'll list booking and payment updates here.
           </p>
@@ -52,21 +53,24 @@
       }
 
       @case ('loaded') {
-        <ul class="mt-6 flex flex-col gap-4">
+        <ul class="flex flex-col gap-3">
           @for (row of rows(); track row.id) {
             <li
               data-notification
-              class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 rounded-2xl border border-border bg-card p-5"
+              class="card flex flex-wrap items-start justify-between gap-x-4 gap-y-2 p-5"
             >
-              <div class="flex min-w-0 flex-1 items-start gap-3 max-sm:basis-full">
-                <span
-                  data-dot
-                  class="mt-2 h-2 w-2 shrink-0 rounded-full"
-                  [class]="dotClass[row.status]"
-                  aria-hidden="true"
-                ></span>
+              <div class="flex min-w-0 flex-1 items-start gap-4 max-sm:basis-full">
+                <span class="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-surface text-ink" aria-hidden="true">
+                  <app-icon [name]="row.bookingId ? 'ticket' : 'bell'" class="h-6 w-6" />
+                  <span
+                    data-dot
+                    aria-hidden="true"
+                    class="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full ring-2 ring-card"
+                    [class]="dotClass[row.status]"
+                  ></span>
+                </span>
                 <div class="min-w-0">
-                  <p class="text-base font-medium text-ink">{{ row.title }}</p>
+                  <p class="font-display text-lg font-bold text-ink">{{ row.title }}</p>
                   @if (row.message) {
                     <p data-message class="mt-0.5 text-base text-ink">{{ row.message }}</p>
                   }
@@ -86,7 +90,7 @@
                 <a
                   data-link
                   [routerLink]="['/bookings', row.bookingId]"
-                  class="ml-5 text-sm text-link hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link max-sm:basis-full"
+                  class="self-center text-sm font-semibold text-link underline-offset-4 hover:underline max-sm:ml-16 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link max-sm:basis-full"
                 >
                   View booking →
                 </a>
@@ -100,7 +104,7 @@
             type="button"
             [disabled]="loadingMore()"
             (click)="showMore()"
-            class="mt-4 min-h-11 cursor-pointer rounded-lg border border-border bg-card px-5 py-2.5 text-sm text-ink transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-default disabled:text-muted disabled:hover:bg-card"
+            class="btn btn-secondary mt-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
             {{ loadingMore() ? 'Loading...' : 'Show more' }}
           </button>
@@ -110,5 +114,6 @@
         }
       }
     }
+  </div>
   </main>
 </div>

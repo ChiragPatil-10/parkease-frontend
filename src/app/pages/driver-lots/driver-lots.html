@@ -2,16 +2,24 @@
   <app-driver-nav activeTab="search-lots" />
 
   @if (resolvingPermission()) {
-    <main class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8">
+    <main class="page-body">
       <app-skeleton label="Checking location access…" layout="grid grid-cols-1 gap-4 lg:grid-cols-2" />
     </main>
   } @else if (locationGranted()) {
-    <!-- STATE A - location granted: nearest lots. No map until real lot positions can be drawn on one. -->
-    <main data-results class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8">
-      <p class="text-xs font-semibold tracking-wide text-muted">
-        NEAR YOU · WITHIN {{ selectedRadius() }}KM
-      </p>
-      <h1 class="mt-1 text-2xl font-bold text-ink">
+    <!-- STATE A - location granted: nearest lots, on a map and in a list -->
+    <main class="grid flex-1 lg:grid-cols-[minmax(0,1fr)_460px]">
+      <app-lot-map
+        class="h-[42vh] min-h-72 lg:sticky lg:top-0 lg:h-[calc(100vh-69px)]"
+        [lots]="nearbyOnMap()"
+        [here]="here()"
+        [radiusKm]="selectedRadius()"
+        [activeId]="activeLotId()"
+        (picked)="openLot($event)"
+      />
+
+      <div data-results class="w-full bg-surface px-4 py-6 sm:px-6">
+      <p class="text-sm text-muted">Within {{ selectedRadius() }} km of you</p>
+      <h1 class="mt-1 text-3xl font-bold tracking-tight text-ink">
         @if (nearbyLoading()) {
           Open lots nearby
         } @else {
@@ -19,16 +27,17 @@
         }
       </h1>
 
-      <div class="mt-4 flex flex-wrap items-center gap-2 border-b border-border pb-4">
+      <div class="segment mt-4 flex" role="group" aria-label="Distance">
         @for (radius of radiusOptions; track radius) {
           <button
             type="button"
             (click)="selectRadius(radius)"
-            class="rounded-full px-4 py-1.5 text-sm"
-            [class.bg-accent]="radius === selectedRadius()"
+            [attr.aria-pressed]="radius === selectedRadius()"
+            class="flex-1"
+            [class.bg-ink]="radius === selectedRadius()"
             [class.font-semibold]="radius === selectedRadius()"
-            [class.text-ink]="radius === selectedRadius()"
-            [class.bg-surface]="radius !== selectedRadius()"
+            [class.text-white]="radius === selectedRadius()"
+            [class.hover:bg-surface]="radius !== selectedRadius()"
             [class.text-muted]="radius !== selectedRadius()"
           >
             {{ radius }}km
@@ -39,7 +48,7 @@
       @if (nearbyError(); as message) {
         <p
           role="alert"
-          class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          class="alert alert-error text-red-700 mt-4"
         >
           {{ message }}
         </p>
@@ -49,17 +58,16 @@
         <app-load-retry class="mt-4" (retry)="retryNearby()" />
       }
 
-      <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div class="mt-5 grid grid-cols-1 gap-3">
         @if (nearbyLoading()) {
           <app-skeleton
-            class="lg:col-span-2"
             label="Loading nearby lots…"
             [count]="4"
-            layout="grid grid-cols-1 gap-4 lg:grid-cols-2"
+            layout="grid grid-cols-1 gap-3"
             box="min-h-28 rounded-xl border border-border bg-card p-5"
           />
         } @else if (!nearbyError() && !nearbyRateLimited() && nearbyLots().length === 0) {
-          <p class="text-sm text-muted">
+          <p class="empty text-base text-ink">
             No open lots within {{ selectedRadius() }}km. Try a larger radius.
           </p>
         }
@@ -69,38 +77,73 @@
             <a
               [routerLink]="['/lots', lot.lotId]"
               [state]="{ distanceKm: lot.distanceKm }"
-              class="flex items-center gap-4 rounded-xl border border-border bg-card p-5"
+              (mouseenter)="activeLotId.set(lot.lotId)"
+              (mouseleave)="activeLotId.set(null)"
+              (focus)="activeLotId.set(lot.lotId)"
+              (blur)="activeLotId.set(null)"
+              class="card group flex items-center gap-4 p-4"
             >
               <div
-                class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-accent text-lg font-bold text-ink"
+                class="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-surface text-ink"
               >
-                {{ lot.availableSpots }}
+                <span class="font-display text-2xl leading-none font-bold">{{ lot.availableSpots }}</span>
+                <span class="mt-1 text-xs">free</span>
               </div>
 
               <div class="min-w-0 flex-1">
-                <h2 class="text-base font-semibold text-ink">{{ lot.name }}</h2>
-                <p class="mt-1 text-sm text-muted">{{ lot.address }}</p>
+                <h2 class="text-lg leading-snug font-bold text-ink">{{ lot.name }}</h2>
+                <p class="mt-0.5 text-sm text-muted">{{ lot.address }}</p>
                 <p class="mt-1 text-sm text-muted">{{ lot.distanceKm.toFixed(1) }} km away</p>
               </div>
 
               <div class="shrink-0 text-right">
-                <p class="text-sm font-semibold text-ink">₹{{ lot.minPricePerHour }}/hr</p>
+                <p class="font-mono text-lg font-medium text-ink">₹{{ lot.minPricePerHour }}/hr</p>
                 @if (lot.isOpen) {
-                  <p class="mt-1 text-sm text-green-700">Open now</p>
+                  <p class="mt-1 text-sm font-semibold text-green-700">Open now</p>
                 }
               </div>
             </a>
           }
         }
       </div>
+      </div>
     </main>
   } @else {
-    <!-- STATE B - location denied: banner + city search + full-width grid -->
-    <main class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8">
+    <!-- STATE B - location denied: city search, then the results on a map and in a grid -->
+    <main>
+      <div class="page-head">
+        <div class="page-wrap">
+          <h1 class="font-display">Where do you want to park?</h1>
+          <div class="mt-6 flex max-w-xl items-center gap-2 rounded-2xl border border-border bg-card p-2">
+        <input
+          #cityField
+          type="text"
+          placeholder="Search by city - e.g. Bengaluru"
+          [value]="cityInput()"
+          (input)="onCityInput($event)"
+          (keydown.enter)="search()"
+          aria-label="City"
+          class="field min-w-0 flex-1 border-0"
+        />
+        <button
+          type="button"
+          (click)="search()"
+          [disabled]="searchLoading()"
+          class="btn btn-primary min-h-12 px-6"
+        >
+          Search
+        </button>
+        </div>
+          @if (emptySearch()) {
+        <p role="alert" class="mt-3 inline-block rounded-lg bg-red-50 px-3 py-1.5 text-sm text-red-700">Enter a city to search.</p>
+      }
+        </div>
+      </div>
+      <div class="page-body">
       @if (!bannerDismissed()) {
         <div
           data-location-banner
-          class="flex items-start justify-between gap-6 rounded-xl border border-accent bg-card px-6 py-5 max-sm:flex-col max-sm:gap-4"
+          class="mb-6 flex items-center justify-between gap-6 rounded-2xl border border-border bg-card px-6 py-5 max-sm:flex-col max-sm:gap-4"
         >
           <div>
             <p class="font-semibold text-ink">Enable location to see lots near you</p>
@@ -117,14 +160,14 @@
               type="button"
               (click)="enableLocation()"
               [disabled]="locating()"
-              class="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover disabled:opacity-60"
+              class="btn btn-primary"
             >
               Enable location
             </button>
             <button
               type="button"
               (click)="dismissBanner()"
-              class="rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-surface"
+              class="btn btn-secondary"
             >
               Dismiss
             </button>
@@ -132,34 +175,12 @@
         </div>
       }
 
-      <div class="mt-4 flex items-center gap-3">
-        <input
-          #cityField
-          type="text"
-          placeholder="Search by city - e.g. Bengaluru"
-          [value]="cityInput()"
-          (input)="onCityInput($event)"
-          (keydown.enter)="search()"
-          class="min-w-0 flex-1 rounded-lg border border-control bg-card px-4 py-2.5 text-sm text-ink placeholder:text-muted focus:outline-none"
-        />
-        <button
-          type="button"
-          (click)="search()"
-          [disabled]="searchLoading()"
-          class="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover disabled:opacity-60"
-        >
-          Search
-        </button>
-      </div>
-
-      @if (emptySearch()) {
-        <p role="alert" class="mt-2 text-sm text-red-700">Enter a city to search.</p>
-      }
+      
 
       @if (searchError(); as message) {
         <p
           role="alert"
-          class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          class="alert alert-error text-red-700 mt-4"
         >
           {{ message }}
         </p>
@@ -172,15 +193,15 @@
           layout="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
         />
       } @else if (searchedCity() === null) {
-        <p class="mt-6 text-sm text-muted">Search a city to see lots</p>
+        <p class="empty text-base text-ink">Search a city to see lots</p>
       } @else {
-        <p class="mt-6 text-xs font-semibold tracking-wide text-muted">
-          {{ cityLotsCount() }} {{ cityLotsCount() === 1 ? 'LOT' : 'LOTS' }} IN {{ searchedCity()!.toUpperCase() }}
-        </p>
+        <h2 class="text-2xl font-bold tracking-tight text-ink">
+          {{ cityLotsCount() }} {{ cityLotsCount() === 1 ? 'lot' : 'lots' }} in {{ searchedCity() }}
+        </h2>
 
         @if (cityLots().length === 0) {
           <div
-            class="mt-4 flex flex-col items-center gap-2 rounded-xl border border-dashed border-border px-4 py-12 text-center"
+            class="empty mt-4 gap-2"
             data-no-lots
           >
             <p class="text-sm font-semibold text-ink">No lots found for {{ searchedCity() }}.</p>
@@ -188,23 +209,33 @@
             <button
               type="button"
               (click)="cityField.focus(); cityField.select()"
-              class="mt-2 min-h-11 cursor-pointer rounded-lg border border-border bg-card px-5 py-2.5 text-sm text-ink transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              class="btn btn-secondary mt-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
               Search another city
             </button>
           </div>
         } @else {
+          <app-lot-map
+            class="mt-4 h-80 overflow-hidden rounded-2xl border border-border"
+            [lots]="cityOnMap()"
+            [activeId]="activeLotId()"
+            (picked)="openLot($event)"
+          />
           <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             @for (lot of cityLots(); track lot.lotId) {
               <a
                 [routerLink]="['/lots', lot.lotId]"
                 data-city-lot
-                class="block rounded-xl border border-border bg-card p-5"
+                (mouseenter)="activeLotId.set(lot.lotId)"
+                (mouseleave)="activeLotId.set(null)"
+                (focus)="activeLotId.set(lot.lotId)"
+                (blur)="activeLotId.set(null)"
+                class="card block p-5"
               >
                 <div class="flex items-start justify-between gap-2">
                   <h2
-                    class="text-base font-semibold"
-                    [class.text-ink]="lot.isOpen"
+                    class="text-lg font-bold"
+                    [class.text-white]="lot.isOpen"
                     [class.text-muted]="!lot.isOpen"
                   >
                     {{ lot.name }}
@@ -218,10 +249,11 @@
                     </span>
                   }
                 </div>
-                <div class="mt-2 flex items-center gap-2 text-sm">
-                  <span class="text-muted">₹{{ lot.minPricePerHour }}/hr</span>
+                <p class="mt-1 text-sm text-muted">{{ lot.address }}</p>
+                <div class="mt-4 flex items-center justify-between gap-2 border-t border-border pt-3 text-sm">
+                  <span class="font-mono text-base font-medium text-ink">₹{{ lot.minPricePerHour }}/hr</span>
                   @if (lot.isOpen) {
-                    <span class="text-green-700">{{ lot.availableSpots }} available</span>
+                    <span class="font-semibold text-green-700">{{ lot.availableSpots }} available</span>
                   } @else {
                     <span class="text-muted">Not taking bookings right now</span>
                   }
@@ -231,6 +263,7 @@
           </div>
         }
       }
+    </div>
     </main>
   }
 </div>

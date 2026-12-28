@@ -9,7 +9,7 @@ let nextId = 0;
   imports: [DialogBehavior],
   template: `
     <div
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-ink/65 p-4"
       (click)="onBackdropClick($event)"
     >
       <div
@@ -23,16 +23,18 @@ let nextId = 0;
         tabindex="-1"
         class="w-full max-w-110 rounded-2xl bg-card p-7 shadow-2xl outline-none"
       >
-        <h2 [id]="titleId" class="font-display text-xl font-bold text-ink">{{ title() }}</h2>
+        <h2 [id]="titleId" class="font-display text-2xl font-bold tracking-tight text-ink">
+          {{ title() }}
+        </h2>
         @if (message()) {
-          <p [id]="bodyId" class="mt-2 text-sm text-muted">{{ message() }}</p>
+          <p [id]="bodyId" class="mt-2 text-base text-muted">{{ message() }}</p>
         }
         <div class="mt-6 flex justify-end gap-2.5 max-sm:flex-col-reverse">
           <button
             type="button"
             data-initial-focus
             (click)="closed.emit()"
-            class="min-h-11 cursor-pointer rounded-lg border border-border bg-card px-5 py-2.5 text-sm text-ink transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            class="btn btn-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
             Cancel
           </button>
@@ -42,9 +44,9 @@ let nextId = 0;
             [class]="
               destructive()
                 ? 'bg-red-700 text-white hover:bg-red-800 focus-visible:outline-red-700'
-                : 'bg-accent text-ink hover:bg-accent-hover focus-visible:outline-ink'
+                : 'bg-ink text-white hover:bg-asphalt-light focus-visible:outline-ink'
             "
-            class="min-h-11 cursor-pointer rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+            class="btn transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             {{ confirmLabel() }}
           </button>

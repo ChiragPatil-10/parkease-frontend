@@ -1,5 +1,5 @@
 <div
-  class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-ink/65 p-4"
   (click)="onBackdropClick($event)"
 >
   <div
@@ -10,7 +10,7 @@
     aria-modal="true"
     aria-labelledby="add-vehicle-title"
     tabindex="-1"
-    class="relative max-h-full w-full max-w-120 overflow-y-auto rounded-2xl bg-card p-7 shadow-2xl outline-none"
+    class="relative max-h-full w-full max-w-120 overflow-y-auto rounded-2xl border-t-8 border-accent bg-card p-7 shadow-2xl outline-none"
   >
     <button
       type="button"
@@ -21,25 +21,23 @@
       <span aria-hidden="true">×</span>
     </button>
 
-    <h2 id="add-vehicle-title" class="text-xl font-bold text-ink">Add a vehicle</h2>
+    <h2 id="add-vehicle-title" class="font-display text-2xl font-bold tracking-tight text-ink">
+      Add a vehicle
+    </h2>
     <p class="mt-1 text-sm text-muted">Register a vehicle to use when you book a spot.</p>
 
     <form [formRoot]="vehicleForm" (submit)="submitAttempted.set(true)">
       @if (serverError(); as error) {
-        <p
-          role="alert"
-          class="mt-4 rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700"
-        >
+        <p role="alert" class="alert alert-error text-red-700 mt-4">
           {{ error }}
         </p>
       }
 
       <div class="mt-6">
-        <label for="plate" class="block text-xs font-semibold tracking-wide text-muted"
-          >PLATE NUMBER</label
-        >
+        <label for="plate" class="label">Plate number</label>
         <input
           id="plate"
+          autocapitalize="characters"
           type="text"
           placeholder="KA05MJ4471"
           data-initial-focus
@@ -67,9 +65,7 @@
       </div>
 
       <div class="mt-5">
-        <span id="vehicle-type-label" class="block text-xs font-semibold tracking-wide text-muted"
-          >VEHICLE TYPE</span
-        >
+        <span id="vehicle-type-label" class="label">Vehicle type</span>
         <div
           role="radiogroup"
           aria-labelledby="vehicle-type-label"
@@ -85,10 +81,10 @@
               [attr.tabindex]="isTabStop(i) ? 0 : -1"
               (click)="selectType(option.value)"
               (keydown)="onTypeKeydown($event, i)"
-              class="rounded-full border px-4 py-1.5 text-sm"
-              [class.border-accent]="option.value === selectedType()"
-              [class.bg-accent]="option.value === selectedType()"
-              [class.text-ink]="option.value === selectedType()"
+              class="chip rounded-full"
+              [class.border-ink]="option.value === selectedType()"
+              [class.bg-ink]="option.value === selectedType()"
+              [class.text-white]="option.value === selectedType()"
               [class.border-control]="option.value !== selectedType()"
               [class.bg-card]="option.value !== selectedType()"
               [class.text-muted]="option.value !== selectedType()"
@@ -98,15 +94,13 @@
           }
         </div>
         @if (typeError(); as error) {
-          <p id="vehicle-type-error" class="mt-1.5 text-xs text-red-600">{{ error }}</p>
+          <p id="vehicle-type-error" class="mt-1.5 text-xs text-red-700">{{ error }}</p>
         }
       </div>
 
       <div class="mt-5 grid grid-cols-2 gap-3">
         <div>
-          <label for="make" class="block text-xs font-semibold tracking-wide text-muted"
-            >MAKE</label
-          >
+          <label for="make" class="label">Make</label>
           <input
             id="make"
             type="text"
@@ -114,16 +108,14 @@
             [formField]="vehicleForm.make"
             [attr.aria-invalid]="makeError() ? 'true' : null"
             [attr.aria-describedby]="makeError() ? 'make-error' : null"
-            class="mt-2 w-full rounded-lg border border-control px-3 py-2.5 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
+            class="field mt-2"
           />
           @if (makeError(); as error) {
-            <p id="make-error" class="mt-1.5 text-xs text-red-600">{{ error }}</p>
+            <p id="make-error" class="mt-1.5 text-xs text-red-700">{{ error }}</p>
           }
         </div>
         <div>
-          <label for="model" class="block text-xs font-semibold tracking-wide text-muted"
-            >MODEL</label
-          >
+          <label for="model" class="label">Model</label>
           <input
             id="model"
             type="text"
@@ -131,10 +123,10 @@
             [formField]="vehicleForm.model"
             [attr.aria-invalid]="modelError() ? 'true' : null"
             [attr.aria-describedby]="modelError() ? 'model-error' : null"
-            class="mt-2 w-full rounded-lg border border-control px-3 py-2.5 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
+            class="field mt-2"
           />
           @if (modelError(); as error) {
-            <p id="model-error" class="mt-1.5 text-xs text-red-600">{{ error }}</p>
+            <p id="model-error" class="mt-1.5 text-xs text-red-700">{{ error }}</p>
           }
         </div>
       </div>
@@ -157,8 +149,8 @@
           [disabled]="isHeavy()"
           (click)="toggleElectric()"
           class="relative h-6 w-11 shrink-0 rounded-full border transition-colors disabled:cursor-not-allowed disabled:opacity-50"
-          [class.border-accent]="isElectric()"
-          [class.bg-accent]="isElectric()"
+          [class.border-ink]="isElectric()"
+          [class.bg-ink]="isElectric()"
           [class.border-muted]="!isElectric()"
           [class.bg-border]="!isElectric()"
         >
@@ -178,11 +170,7 @@
         >
           Cancel
         </button>
-        <button
-          type="submit"
-          [disabled]="vehicleForm().submitting()"
-          class="rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        <button type="submit" [disabled]="vehicleForm().submitting()" class="btn btn-primary">
           {{ vehicleForm().submitting() ? 'Adding…' : 'Add vehicle' }}
         </button>
       </div>

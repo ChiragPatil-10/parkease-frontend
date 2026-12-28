@@ -27,7 +27,7 @@ export class Skeleton {
   /** Classes of the container. */
   readonly layout = input('flex flex-col gap-4');
   /** Classes of one box: size and look. */
-  readonly box = input('min-h-24 rounded-xl border border-border bg-card p-5');
+  readonly box = input('min-h-28 rounded-2xl border border-border bg-card p-5');
   /** False for plain boxes, such as a grid of spots. */
   readonly lines = input(true);
 

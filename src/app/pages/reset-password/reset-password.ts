@@ -31,12 +31,13 @@ import {
   serverMessage,
 } from '../../shared/auth-form';
 import { LOGIN_NOTICE_STATE } from '../../shared/login-notice';
+import { AuthShell } from '../../shared/components/auth-shell/auth-shell';
 
 export const INVALID_LINK_MESSAGE = 'This reset link is invalid or has expired.';
 
 @Component({
   selector: 'app-reset-password',
-  imports: [FormField, FormRoot, RouterLink],
+  imports: [FormField, FormRoot, RouterLink, AuthShell],
   templateUrl: './reset-password.html',
   styleUrl: './reset-password.css',
 })

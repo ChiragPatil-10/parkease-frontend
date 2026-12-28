@@ -36,6 +36,7 @@ import {
 } from './booking-review-format';
 import { LoadRetry } from '../../shared/components/load-retry/load-retry';
 import { Skeleton } from '../../shared/components/skeleton/skeleton';
+import { Icon } from '../../shared/components/icon/icon';
 
 type View = 'loading' | 'bad-link' | 'spot-taken' | 'load-error' | 'rate-limited' | 'ready';
 type Notice =
@@ -89,7 +90,7 @@ function isStillProcessing(err: unknown): boolean {
 
 @Component({
   selector: 'app-driver-booking-review',
-  imports: [RouterLink, LoadRetry, Skeleton],
+  imports: [RouterLink, LoadRetry, Skeleton, Icon],
   templateUrl: './driver-booking-review.html',
   styleUrl: './driver-booking-review.css',
 })

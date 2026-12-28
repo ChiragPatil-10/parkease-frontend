@@ -1,25 +1,31 @@
 <div class="min-h-screen bg-surface">
   <app-manager-nav activeTab="my-lots" />
 
-  <main class="mx-auto max-w-5xl px-4 py-6 sm:px-8">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <h1 class="text-2xl font-bold text-ink">My Lots</h1>
-      <a
+  <main>
+    <div class="page-head">
+      <div class="page-wrap flex flex-wrap items-end justify-between gap-5">
+        <div class="min-w-0">
+          <h1 class="font-display">My Lots</h1>
+          <p class="page-sub">Open or close a lot, change its details, or see who booked it.</p>
+        </div>
+        <a
         routerLink="/manager/lots/new"
-        class="inline-flex min-h-11 items-center rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover"
+        class="btn btn-primary"
       >
         + Add new lot
       </a>
+      </div>
     </div>
+    <div class="page-body">
 
     @if (redirectError(); as redirectMessage) {
-      <div class="mt-4 rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700">
+      <div class="alert alert-error text-red-700 mt-4">
         {{ redirectMessage }}
       </div>
     }
 
     @if (error(); as message) {
-      <div class="mt-4 rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700">
+      <div class="alert alert-error text-red-700 mt-4">
         {{ message }}
       </div>
     }
@@ -29,16 +35,16 @@
     } @else if (rateLimited()) {
       <app-load-retry class="mt-6" (retry)="loadLots()" />
     } @else if (lots().length === 0 && !error()) {
-      <p class="mt-6 text-center text-sm text-muted">You haven't added any lots yet.</p>
+      <p class="empty text-base text-ink">You haven't added any lots yet.</p>
     } @else {
       <div class="mt-6 flex flex-col gap-4">
         @for (lot of lots(); track lot.lotId) {
           @let state = statusFor(lot);
           <article
-            class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl border border-border bg-card p-4 sm:p-5"
+            class="card flex flex-wrap items-center justify-between gap-x-6 gap-y-4 p-4 sm:p-6"
           >
             <div class="min-w-0 flex-1 basis-56 break-words">
-              <h2 class="text-base font-semibold text-ink">{{ lot.name }}</h2>
+              <h2 class="text-xl font-bold text-ink">{{ lot.name }}</h2>
               <p class="mt-1 text-sm text-muted">
                 @if (state === 'pending') {
                   Pending admin approval · {{ submittedTextFor(lot) }}
@@ -48,6 +54,14 @@
                   {{ lot.address }} · {{ spotsText(lot.totalSpots) }} · ₹{{ lot.minPricePerHour }}&ndash;₹{{ lot.maxPricePerHour }}/hr
                 }
               </p>
+              @if ((state === 'open' || state === 'closed') && lot.totalSpots > 0) {
+                <div class="mt-3 flex max-w-sm items-center gap-3" data-availability>
+                  <span class="h-1.5 flex-1 overflow-hidden rounded-full bg-border" aria-hidden="true">
+                    <span class="block h-full bg-ink" [style.width.%]="(100 * lot.availableSpots) / lot.totalSpots"></span>
+                  </span>
+                  <span class="text-sm text-ink">{{ lot.availableSpots }} of {{ lot.totalSpots }} free</span>
+                </div>
+              }
               @if (feedbackFor(lot); as feedback) {
                 <p class="mt-2 text-sm text-ink" data-feedback>
                   <span class="font-semibold">Admin feedback:</span> {{ feedback }}
@@ -83,11 +97,11 @@
                   (click)="requestToggle(lot, $event)"
                   [disabled]="togglingId() !== null"
                   [attr.aria-busy]="togglingId() === lot.lotId"
-                  class="min-h-11 cursor-pointer rounded-lg px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-60"
+                  class="btn px-4"
                   [class]="
                     state === 'closed'
-                      ? 'bg-accent font-semibold text-ink hover:bg-accent-hover'
-                      : 'border border-border bg-card text-ink hover:bg-surface'
+                      ? 'btn-primary'
+                      : 'btn-secondary'
                   "
                 >
                   @if (togglingId() === lot.lotId) {
@@ -100,7 +114,7 @@
                   data-view-bookings
                   routerLink="/manager/lot-bookings"
                   [queryParams]="{ lotId: lot.lotId }"
-                  class="inline-flex min-h-11 items-center rounded-lg border border-border px-4 py-1.5 text-sm font-medium text-ink transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  class="btn btn-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                 >
                   View bookings
                 </a>
@@ -108,7 +122,7 @@
 
               <a
                 [routerLink]="['/manager/lots', lot.lotId, 'edit']"
-                class="inline-flex min-h-11 items-center rounded-lg border border-border px-4 py-1.5 text-sm font-medium text-ink transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                class="btn btn-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               >
                 Edit
               </a>
@@ -117,6 +131,7 @@
         }
       </div>
     }
+  </div>
   </main>
 </div>
 

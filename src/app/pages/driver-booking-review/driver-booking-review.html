@@ -11,7 +11,7 @@
       @case ('bad-link') {
         <p
           role="alert"
-          class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          class="alert alert-error text-red-700"
         >
           This booking link is not valid.
           <a
@@ -24,7 +24,7 @@
       @case ('spot-taken') {
         <p
           role="alert"
-          class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          class="alert alert-error text-red-700"
         >
           This spot is no longer available.
           <a
@@ -37,7 +37,7 @@
       @case ('load-error') {
         <p
           role="alert"
-          class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          class="alert alert-error text-red-700"
         >
           Something went wrong. Please try again.
           <button
@@ -55,22 +55,25 @@
       @case ('ready') {
         <a
           [routerLink]="['/lots', lotId()]"
-          class="mb-3 inline-block text-sm font-semibold text-link"
+          class="mb-3 inline-flex min-h-11 items-center gap-2 rounded-xl text-sm font-semibold text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
-          ← Back to spot picker
+          <app-icon name="back" class="h-4 w-4" />
+          Back to spot picker
         </a>
 
-        <main class="rounded-2xl border border-border bg-card p-8">
-          <div class="h-1 w-14 rounded-full bg-accent" aria-hidden="true"></div>
-          <h1 class="mt-5 text-lg font-bold text-ink">Review your booking</h1>
+        <main class="ticket">
+          <div class="px-6 py-6 text-ink sm:px-8">
+          <h1 class="text-3xl font-bold tracking-tight">Review your booking</h1>
           <p class="mt-1 text-base text-muted">
             Confirm the details below, then complete payment to hold your spot.
           </p>
 
-          <dl class="mt-6">
+          </div>
+          <div class="border-t border-border px-6 pt-3 pb-8 sm:px-8">
+          <dl>
             @for (detail of details(); track detail.label) {
               <div class="flex items-baseline justify-between gap-4 border-b border-border py-3">
-                <dt class="text-xs text-muted">{{ detail.label }}</dt>
+                <dt class="text-sm text-muted">{{ detail.label }}</dt>
                 <dd
                   class="text-right text-base text-ink"
                   [class.font-mono]="detail.mono"
@@ -83,14 +86,14 @@
           </dl>
 
           <div class="mt-4 flex items-baseline justify-between gap-4">
-            <span class="text-sm font-semibold text-ink">Amount due</span>
-            <span class="font-mono text-2xl font-bold text-ink">₹{{ amount() }}</span>
+            <span class="text-lg font-semibold text-ink">Amount due</span>
+            <span class="font-mono text-4xl font-medium text-ink">₹{{ amount() }}</span>
           </div>
 
           @if (keyMissing()) {
             <p
               role="alert"
-              class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+              class="alert alert-error text-red-700 mt-4"
             >
               Payments are not configured.
             </p>
@@ -100,7 +103,7 @@
             @case ('payment-failed') {
               <p
                 role="alert"
-                class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                class="alert alert-error text-red-700 mt-4"
               >
                 The payment could not be completed.
                 @if (orderId() === null) {
@@ -115,7 +118,7 @@
             @case ('dismissed') {
               <p
                 role="alert"
-                class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                class="alert alert-error text-red-700 mt-4"
               >
                 Payment was not completed.
               </p>
@@ -123,7 +126,7 @@
             @case ('timeout') {
               <p
                 role="alert"
-                class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                class="alert alert-error text-red-700 mt-4"
               >
                 This is taking longer than expected.
                 <button
@@ -157,7 +160,7 @@
             @case ('verify-unconfirmed') {
               <p
                 role="alert"
-                class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                class="alert alert-error text-red-700 mt-4"
               >
                 We could not confirm your payment yet. Please try again.
                 <button
@@ -173,7 +176,7 @@
             @case ('verify-rejected') {
               <p
                 role="alert"
-                class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                class="alert alert-error text-red-700 mt-4"
               >
                 We could not verify your payment.
               </p>
@@ -181,7 +184,7 @@
             @case ('verify-cancelled') {
               <p
                 role="alert"
-                class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                class="alert alert-error text-red-700 mt-4"
               >
                 This booking was cancelled. Your payment will be refunded.
                 <a
@@ -194,7 +197,7 @@
             @case ('verify-conflict') {
               <p
                 role="alert"
-                class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                class="alert alert-error text-red-700 mt-4"
               >
                 {{ noticeMessage() }}
               </p>
@@ -202,7 +205,7 @@
             @case ('refused') {
               <p
                 role="alert"
-                class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                class="alert alert-error text-red-700 mt-4"
               >
                 {{ noticeMessage() }}
                 <a
@@ -215,7 +218,7 @@
             @case ('error') {
               <p
                 role="alert"
-                class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                class="alert alert-error text-red-700 mt-4"
               >
                 {{ noticeMessage() || 'Something went wrong. Please try again.' }}
                 <button
@@ -242,7 +245,7 @@
             (click)="pay()"
             [disabled]="payDisabled()"
             [attr.aria-busy]="running()"
-            class="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-[#06274f] px-4 py-4 text-white hover:bg-[#041b38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#06274f] disabled:cursor-not-allowed disabled:opacity-60"
+            class="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#06274f] px-4 py-4 text-white hover:bg-[#041b38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#06274f] disabled:cursor-not-allowed disabled:opacity-60"
           >
             @if (confirming()) {
               <span class="text-base font-semibold" role="status">Confirming your payment…</span>
@@ -264,6 +267,7 @@
             <span data-prefill-note>Your name, email and phone number are shared with Razorpay to fill in
               the payment form.</span>
           </p>
+          </div>
         </main>
       }
     }

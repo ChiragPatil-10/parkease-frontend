@@ -8,13 +8,14 @@ import { serverFieldErrors } from '../../shared/auth-form';
 import { ApiResponse } from '../../models/api-response.model';
 import { ManagerApplicationDto, RegisterManagerRequest } from '../../models/auth/auth.model';
 import { ManagerApplicationSubmittedState } from '../manager-application-submitted/manager-application-submitted';
+import { AuthShell } from '../../shared/components/auth-shell/auth-shell';
 
 const PASSWORD_COMPLEXITY_PATTERN = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).+$/;
 const PHONE_PATTERN = /^[0-9+\-\s]{5,20}$/;
 
 @Component({
   selector: 'app-register-manager',
-  imports: [FormField, FormRoot, RouterLink],
+  imports: [FormField, FormRoot, RouterLink, AuthShell],
   templateUrl: './register-manager.html',
   styleUrl: './register-manager.css',
 })

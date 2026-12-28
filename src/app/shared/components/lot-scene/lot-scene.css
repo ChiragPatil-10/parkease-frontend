@@ -1,0 +1,274 @@
+:host {
+  --loop: 24s;
+}
+
+/*
+ * Outside the animation every rule gives the checked-in moment: car in B5, car in A3, four bays free.
+ * Both paths have a straight part along the lane and a quarter turn into the bay. A car leaves by going back
+ * along the path to the straight part, and then its outer group moves it out of the picture.
+ */
+.turn-b {
+  offset-path: path('M-420 270H386A120 120 0 0 1 506 390V538');
+  offset-distance: 100%;
+}
+.turn-a {
+  offset-path: path('M282 102V250A120 120 0 0 1 162 370H-160');
+  offset-distance: 0%;
+}
+.beam {
+  opacity: 0;
+}
+
+.stack {
+  display: grid;
+}
+.stack > * {
+  grid-area: 1 / 1;
+}
+.step-reserved,
+.step-out,
+.step-free,
+.count-5,
+.count-6 {
+  opacity: 0;
+}
+
+:host(.animated) .turn-b {
+  animation: turn-b var(--loop) infinite;
+}
+:host(.animated) .away-b {
+  animation: away-b var(--loop) infinite;
+}
+:host(.animated) .turn-a {
+  animation: turn-a var(--loop) infinite;
+}
+:host(.animated) .away-a {
+  animation: away-a var(--loop) infinite;
+}
+:host(.animated) .beam {
+  animation: beam var(--loop) infinite;
+}
+:host(.animated) .reserved {
+  animation: reserved var(--loop) infinite;
+}
+:host(.animated) .step-reserved {
+  animation: until-20 var(--loop) infinite;
+}
+:host(.animated) .step-in {
+  animation: from-20-to-62 var(--loop) infinite;
+}
+:host(.animated) .step-out {
+  animation: from-62-to-82 var(--loop) infinite;
+}
+:host(.animated) .step-free {
+  animation: from-82 var(--loop) infinite;
+}
+:host(.animated) .count-4 {
+  animation: until-38 var(--loop) infinite;
+}
+:host(.animated) .count-5 {
+  animation: count-5 var(--loop) infinite;
+}
+:host(.animated) .count-6 {
+  animation: from-82-to-95 var(--loop) infinite;
+}
+:host(.paused) * {
+  animation-play-state: paused !important;
+}
+
+@keyframes turn-b {
+  0%,
+  3% {
+    offset-distance: 0%;
+    animation-timing-function: cubic-bezier(0.3, 0.35, 0.35, 1);
+  }
+  20%,
+  62% {
+    offset-distance: 100%;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.4, 1);
+  }
+  72%,
+  90% {
+    offset-distance: 64.3%;
+    animation-timing-function: step-end;
+  }
+  91%,
+  100% {
+    offset-distance: 0%;
+  }
+}
+@keyframes away-b {
+  0%,
+  73% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.7);
+  }
+  82%,
+  90% {
+    transform: translateX(1100px);
+    animation-timing-function: step-end;
+  }
+  91%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes turn-a {
+  0%,
+  28% {
+    offset-distance: 0%;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.75);
+  }
+  39%,
+  78% {
+    offset-distance: 100%;
+    animation-timing-function: step-end;
+  }
+  79%,
+  88% {
+    offset-distance: 70%;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.4, 1);
+  }
+  97%,
+  100% {
+    offset-distance: 0%;
+  }
+}
+@keyframes away-a {
+  0%,
+  78% {
+    transform: none;
+    animation-timing-function: step-end;
+  }
+  79% {
+    transform: translateX(1400px);
+    animation-timing-function: cubic-bezier(0.25, 0.4, 0.4, 1);
+  }
+  87.5%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes beam {
+  0%,
+  16% {
+    opacity: 1;
+  }
+  20%,
+  90% {
+    opacity: 0;
+  }
+  91%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes reserved {
+  0%,
+  64% {
+    opacity: 1;
+  }
+  67%,
+  97% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes until-20 {
+  0%,
+  20% {
+    opacity: 1;
+  }
+  20.1%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes from-20-to-62 {
+  0%,
+  20% {
+    opacity: 0;
+  }
+  20.1%,
+  62% {
+    opacity: 1;
+  }
+  62.1%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes from-62-to-82 {
+  0%,
+  62% {
+    opacity: 0;
+  }
+  62.1%,
+  82% {
+    opacity: 1;
+  }
+  82.1%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes from-82 {
+  0%,
+  82% {
+    opacity: 0;
+  }
+  82.1%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes until-38 {
+  0%,
+  38% {
+    opacity: 1;
+  }
+  38.1%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes count-5 {
+  0%,
+  38% {
+    opacity: 0;
+  }
+  38.1%,
+  82% {
+    opacity: 1;
+  }
+  82.1%,
+  95% {
+    opacity: 0;
+  }
+  95.1%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes from-82-to-95 {
+  0%,
+  82% {
+    opacity: 0;
+  }
+  82.1%,
+  95% {
+    opacity: 1;
+  }
+  95.1%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle {
+    display: none;
+  }
+}

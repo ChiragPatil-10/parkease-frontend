@@ -1,0 +1,198 @@
+<header class="border-b border-border bg-card text-ink">
+  <div class="page-wrap flex max-w-7xl items-center gap-2 py-3 sm:gap-6">
+    <span class="mr-auto flex items-center gap-2.5 font-display text-xl font-bold">
+      <span
+        class="flex h-9 w-9 items-center justify-center rounded-lg bg-ink text-xl text-white before:content-['P']"
+        aria-hidden="true"
+      ></span>
+      ParkEase
+    </span>
+    <a
+      href="/#how"
+      class="flex min-h-11 items-center rounded px-1 text-sm font-medium text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-ink max-md:hidden"
+      >How it works</a
+    >
+    <a
+      href="/#owners"
+      class="flex min-h-11 items-center rounded px-1 text-sm font-medium text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-ink max-md:hidden"
+      >For lot owners</a
+    >
+    <a
+      routerLink="/login"
+      class="flex min-h-11 items-center rounded px-3 text-sm font-medium text-ink hover:underline focus-visible:outline-2 focus-visible:outline-ink"
+      >Log in</a
+    >
+    <a routerLink="/register" class="btn btn-primary">Sign up</a>
+  </div>
+</header>
+
+<main>
+  <section class="relative bg-card text-ink">
+    <app-city-scene class="h-[440px] lg:h-[max(600px,min(calc(100vh-69px),780px))]" />
+    <div
+      class="page-wrap pointer-events-none max-w-7xl max-lg:py-10 lg:absolute lg:inset-0 lg:flex lg:items-center"
+    >
+      <div class="pointer-events-auto lg:w-[440px] lg:rounded-2xl lg:bg-card lg:p-9 lg:shadow-xl">
+        <h1
+          class="font-display text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-5xl"
+        >
+          Know your parking spot before you leave
+        </h1>
+        <p class="mt-5 max-w-md text-lg text-muted">
+          Compare lots near you, choose the exact spot, and pay online before you set off.
+        </p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a routerLink="/register" class="btn btn-primary min-h-12 px-6 text-base">Find parking</a>
+          <a routerLink="/register-manager" class="btn btn-secondary min-h-12 px-6 text-base"
+            >List your lot</a
+          >
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="page-wrap max-w-7xl py-16 lg:py-24">
+    <h2 class="text-3xl leading-tight font-semibold tracking-tight text-ink sm:text-4xl">
+      How it works
+    </h2>
+    <ol class="mt-10 grid gap-10 lg:grid-cols-3 lg:gap-8">
+      <li class="flex flex-col">
+        <ul class="card h-52 divide-y divide-border px-5" aria-label="Sample search result">
+          @for (lot of sampleLots; track lot.name) {
+            <li class="flex h-1/3 items-center justify-between gap-4">
+              <span class="min-w-0">
+                <span class="block truncate text-sm font-semibold text-ink">{{ lot.name }}</span>
+                <span class="text-sm text-muted">{{ lot.distance }}</span>
+              </span>
+              <span class="font-mono text-sm text-ink">{{ lot.price }}</span>
+            </li>
+          }
+        </ul>
+        <h3 class="mt-6 text-xl font-semibold text-ink">Find a lot</h3>
+        <p class="mt-2 text-base text-muted">
+          Compare price, distance and free spots on a map or in a list.
+        </p>
+      </li>
+      <li class="flex flex-col">
+        <ul class="card grid h-52 grid-cols-4 gap-2 p-5" aria-label="Sample floor plan">
+          @for (spot of sampleSpots; track spot.id) {
+            <li
+              class="flex items-center justify-center rounded-md border font-mono text-sm"
+              [class]="
+                spot.state === 'chosen'
+                  ? 'border-accent bg-accent font-medium text-ink'
+                  : spot.state === 'free'
+                    ? 'border-control bg-card text-ink'
+                    : 'border-border bg-surface text-muted line-through'
+              "
+            >
+              {{ spot.id }}<span class="sr-only">, {{ spot.state }}</span>
+            </li>
+          }
+        </ul>
+        <h3 class="mt-6 text-xl font-semibold text-ink">Choose the spot</h3>
+        <p class="mt-2 text-base text-muted">
+          Pick the exact one from the floor plan. It is held for you while you pay.
+        </p>
+      </li>
+      <li class="flex flex-col">
+        <div class="card flex h-52 flex-col justify-between p-5">
+          <p class="flex justify-between text-sm text-muted">
+            <span>3 hours at ₹40</span><span class="font-mono text-ink">₹120.00</span>
+          </p>
+          <p class="flex items-baseline justify-between border-t border-border pt-4 text-ink">
+            <span class="font-semibold">Paid</span
+            ><span class="font-mono text-3xl font-medium">₹120.00</span>
+          </p>
+          <p class="flex items-center gap-2 text-sm font-medium text-green-700">
+            <app-icon name="check" class="h-5 w-5" />Booking confirmed
+          </p>
+        </div>
+        <h3 class="mt-6 text-xl font-semibold text-ink">Pay and park</h3>
+        <p class="mt-2 text-base text-muted">
+          Pay online before you leave, then check in when you arrive.
+        </p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="border-y border-border bg-card">
+    <div
+      class="page-wrap grid max-w-7xl items-center gap-12 py-16 lg:grid-cols-2 lg:gap-20 lg:py-24"
+    >
+      <div>
+        <h2 class="text-3xl leading-tight font-semibold tracking-tight text-balance text-ink sm:text-4xl">
+          Plans change. Your money comes back
+        </h2>
+        <p class="mt-5 max-w-md text-lg text-muted">
+          Cancel any time before you check in and the full amount is refunded. The spot, the vehicle
+          and the time stay in one place until then.
+        </p>
+      </div>
+      <div class="ticket p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="font-display text-xl font-semibold text-ink">Central Station Parking</p>
+          <span
+            class="rounded-full border border-green-300 bg-green-50 px-3 py-1 text-sm font-medium text-green-800"
+            >Confirmed</span
+          >
+        </div>
+        <dl class="mt-5">
+          @for (row of booking; track row.label) {
+            <div class="flex justify-between border-t border-border py-3">
+              <dt class="text-muted">{{ row.label }}</dt>
+              <dd class="font-mono text-ink">{{ row.value }}</dd>
+            </div>
+          }
+        </dl>
+        <p class="border-t border-border pt-4 text-sm text-muted">Sample booking</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="owners" class="page-wrap grid max-w-7xl gap-12 py-16 lg:grid-cols-2 lg:gap-20 lg:py-24">
+    <div>
+      <h2 class="text-3xl leading-tight font-semibold tracking-tight text-ink sm:text-4xl">
+        For parking lot owners
+      </h2>
+      <p class="mt-5 max-w-md text-lg text-muted">
+        Add your lot, set your price, and see every booking as it comes in. We check each lot before
+        drivers can find it.
+      </p>
+      <a routerLink="/register-manager" class="btn btn-primary mt-8 min-h-12 px-6 text-base"
+        >Apply as a manager</a
+      >
+    </div>
+    <ul class="self-center">
+      @for (point of ownerPoints; track point.text) {
+        <li
+          class="flex items-center gap-5 border-t border-border py-5 text-lg text-ink last:border-b"
+        >
+          <app-icon [name]="point.icon" class="h-6 w-6 text-muted" />
+          {{ point.text }}
+        </li>
+      }
+    </ul>
+  </section>
+</main>
+
+<footer class="bg-ink text-white/80">
+  <div class="page-wrap flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-2 py-7 text-sm">
+    <span class="mr-auto font-display text-lg font-bold text-white">ParkEase</span>
+    <a
+      routerLink="/register"
+      class="flex min-h-11 items-center hover:underline focus-visible:outline-2 focus-visible:outline-white"
+      >Create a driver account</a
+    >
+    <a
+      routerLink="/register-manager"
+      class="flex min-h-11 items-center hover:underline focus-visible:outline-2 focus-visible:outline-white"
+      >Apply as a manager</a
+    >
+    <a
+      routerLink="/login"
+      class="flex min-h-11 items-center hover:underline focus-visible:outline-2 focus-visible:outline-white"
+      >Log in</a
+    >
+  </div>
+</footer>

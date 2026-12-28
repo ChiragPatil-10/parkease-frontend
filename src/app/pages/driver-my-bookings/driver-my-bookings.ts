@@ -61,10 +61,10 @@ const PILL_CLASSES: Record<PillTone, { pill: string; dot: string }> = {
 };
 
 const ACTION_CLASSES: Record<ActionKind, string> = {
-  primary: 'bg-accent font-semibold text-ink hover:bg-accent-hover focus-visible:outline-ink',
+  primary: 'btn-primary focus-visible:outline-ink',
   danger:
-    'border border-red-700 bg-card text-red-700 hover:bg-red-50 focus-visible:outline-red-700',
-  neutral: 'border border-border bg-card text-ink hover:bg-surface focus-visible:outline-ink',
+    'btn-danger border-red-700 text-red-700 focus-visible:outline-red-700',
+  neutral: 'btn-secondary focus-visible:outline-ink',
 };
 
 function isHttpStatus(err: unknown, ...statuses: number[]): boolean {

@@ -1,11 +1,20 @@
 <div class="min-h-screen bg-surface">
   <app-admin-nav [activeTab]="subTab()" />
 
-  <main class="px-4 py-6 md:px-8">
+  <main>
+    <div class="page-head">
+      <div class="page-wrap flex flex-wrap items-end justify-between gap-5">
+        <div class="min-w-0">
+          <h1 class="font-display">Approvals</h1>
+          <p class="page-sub">Check new managers and new lots before drivers can see them.</p>
+        </div>
+      </div>
+    </div>
+    <div class="page-body">
     <div
       role="tablist"
       aria-label="Approvals"
-      class="inline-flex rounded-lg border border-border bg-card p-1"
+      class="segment"
       (keydown)="onTabKeydown($event)"
     >
       @for (tab of tabs; track tab.id) {
@@ -17,9 +26,9 @@
           [attr.aria-controls]="'approval-panel-' + tab.id"
           [attr.tabindex]="subTab() === tab.id ? 0 : -1"
           (click)="selectSubTab(tab.id)"
-          class="min-h-11 cursor-pointer rounded-md px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink md:min-h-0"
-          [class.bg-surface]="subTab() === tab.id"
-          [class.text-ink]="subTab() === tab.id"
+          class="min-h-11 cursor-pointer rounded-md px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          [class.bg-ink]="subTab() === tab.id"
+          [class.text-white]="subTab() === tab.id"
           [class.text-muted]="subTab() !== tab.id"
         >
           {{ tab.label }}
@@ -29,7 +38,7 @@
 
     <div role="status" aria-live="polite">
       @if (successMessage(); as message) {
-        <div class="mt-4 rounded-lg border border-green-300 bg-green-50 px-4 py-2 text-sm text-green-700">
+        <div class="alert alert-ok mt-4">
           {{ message }}
         </div>
       }
@@ -42,7 +51,7 @@
         aria-labelledby="approval-tab-manager-applications"
       >
         @if (applicationsError(); as error) {
-          <div role="alert" class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+          <div role="alert" class="alert alert-error text-red-700 mt-4">
             {{ error }}
             @if (applicationsLoadFailed()) {
               <button
@@ -62,20 +71,16 @@
             class="mt-6"
             label="Loading applications…"
             layout="flex flex-col gap-5"
-            box="min-h-40 rounded-xl border border-border bg-card p-4 md:p-5"
+            box="min-h-40 rounded-xl border border-border bg-card p-5 md:p-6"
           />
         } @else if (applicationsLoadFailed() && !applicationsError()) {
           <app-load-retry class="mt-6" (retry)="loadApplications(applicationsPage())" />
         } @else if (applicationsLoadFailed()) {
           <!-- The error banner above has the Retry button; no empty state after a failure. -->
         } @else if (applications().length === 0) {
-          <div class="flex flex-col items-center gap-4 py-16 text-center">
-            <div class="flex h-16 w-16 items-center justify-center rounded-full border border-border">
-              <span class="text-3xl" aria-hidden="true">✅</span>
-            </div>
+          <div class="empty mt-6">
             <div>
-              <p class="text-xs font-semibold uppercase tracking-wide text-muted">Manager applications</p>
-              <h2 class="mt-2 text-xl font-bold text-ink">You're all caught up</h2>
+              <h2 class="text-2xl font-bold text-ink">You're all caught up</h2>
               <p class="mt-2 text-sm text-muted">
                 There are no pending manager applications waiting on review right now.
               </p>
@@ -84,10 +89,10 @@
         } @else {
           <div class="mt-6 flex flex-col gap-5">
             @for (application of applications(); track application.applicationId) {
-              <article class="rounded-xl border border-border bg-card p-4 md:p-5">
+              <article class="card p-5 md:p-6">
                 <div class="flex items-start justify-between gap-4 max-md:flex-col md:gap-6">
                   <div class="min-w-0 flex-1 max-md:w-full">
-                    <h2 class="break-words text-base font-semibold text-ink">
+                    <h2 class="break-words text-xl font-bold text-ink">
                       {{ application.fullName }} - {{ application.businessName }}
                     </h2>
                     <p class="mt-1 break-words text-sm text-muted">
@@ -104,7 +109,7 @@
                       placeholder="Optional feedback for the applicant (shown if rejected)…"
                       [value]="applicationFeedbackDrafts()[application.applicationId] ?? ''"
                       (input)="updateApplicationFeedback(application.applicationId, $any($event.target).value)"
-                      class="mt-4 w-full resize-none rounded-lg border border-control bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                      class="field mt-4 resize-none max-md:min-h-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                     ></textarea>
                     <p class="mt-1 text-right text-xs text-muted" data-application-counter>
                       {{ (applicationFeedbackDrafts()[application.applicationId] ?? '').length }}/{{ feedbackMax }}
@@ -117,7 +122,7 @@
                       data-approve-application
                       (click)="approveApplication(application.applicationId)"
                       [disabled]="actingApplicationId() === application.applicationId"
-                      class="min-h-11 cursor-pointer rounded-lg bg-accent px-5 py-2 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-60"
+                      class="btn btn-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                     >
                       Approve
                     </button>
@@ -126,7 +131,7 @@
                       data-reject-application
                       (click)="requestApplicationReject(application, $event)"
                       [disabled]="actingApplicationId() === application.applicationId"
-                      class="min-h-11 cursor-pointer rounded-lg border border-red-700 px-5 py-2 text-sm font-semibold text-red-700 transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+                      class="btn btn-danger border-red-700 text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
                     >
                       Reject
                     </button>
@@ -150,7 +155,7 @@
         aria-labelledby="approval-tab-lot-approvals"
       >
         @if (lotsError(); as error) {
-          <div role="alert" class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+          <div role="alert" class="alert alert-error text-red-700 mt-4">
             {{ error }}
             @if (lotsRetryable()) {
               <button
@@ -169,19 +174,19 @@
             class="mt-6"
             label="Loading lots…"
             layout="flex flex-col gap-5"
-            box="min-h-40 rounded-xl border border-border bg-card p-4 md:p-5"
+            box="min-h-40 rounded-xl border border-border bg-card p-5 md:p-6"
           />
         } @else if (lots().length === 0) {
           @if (!lotsError()) {
-            <p class="mt-6 text-center text-sm text-muted">No lots waiting for approval.</p>
+            <p class="empty mt-6 text-base text-ink">No lots waiting for approval.</p>
           }
         } @else {
           <div class="mt-6 flex flex-col gap-5">
             @for (lot of lots(); track lot.lotId) {
-              <article class="rounded-xl border border-border bg-card p-4 md:p-5">
+              <article class="card p-5 md:p-6">
                 <div class="flex items-start justify-between gap-4 max-md:flex-col md:gap-6">
                   <div class="min-w-0 flex-1 max-md:w-full">
-                    <h2 class="break-words text-base font-semibold text-ink">
+                    <h2 class="break-words text-xl font-bold text-ink">
                       {{ lot.name }} - {{ managerNameFor(lot) }}
                     </h2>
                     <p class="mt-1 break-words text-sm text-muted">
@@ -196,7 +201,7 @@
                       placeholder="Optional feedback for the manager (shown if rejected)"
                       [value]="lotFeedbackDrafts()[lot.lotId] ?? ''"
                       (input)="updateLotFeedback(lot.lotId, $any($event.target).value)"
-                      class="mt-4 w-full resize-none rounded-lg border border-control bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                      class="field mt-4 resize-none max-md:min-h-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                     ></textarea>
                     @if (lotFieldErrors()[lot.lotId]; as fieldError) {
                       <p role="alert" class="mt-1 text-sm text-red-700" data-feedback-error>{{ fieldError }}</p>
@@ -213,7 +218,7 @@
                       (click)="approveLot(lot.lotId)"
                       [disabled]="actingLotId() !== null"
                       [attr.aria-busy]="actingLotId() === lot.lotId"
-                      class="min-h-11 cursor-pointer rounded-lg bg-accent px-5 py-2 text-sm font-semibold text-ink transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-60"
+                      class="btn btn-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                     >
                       {{ lotActionLabel(lot.lotId, 'approve') }}
                     </button>
@@ -223,7 +228,7 @@
                       (click)="requestReject(lot, $event)"
                       [disabled]="actingLotId() !== null"
                       [attr.aria-busy]="actingLotId() === lot.lotId"
-                      class="min-h-11 cursor-pointer rounded-lg border border-red-700 px-5 py-2 text-sm font-semibold text-red-700 transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+                      class="btn btn-danger border-red-700 text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
                     >
                       {{ lotActionLabel(lot.lotId, 'reject') }}
                     </button>
@@ -235,6 +240,7 @@
         }
       </div>
     }
+  </div>
   </main>
 </div>
 

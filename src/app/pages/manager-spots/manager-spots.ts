@@ -12,6 +12,7 @@ import { SpotResponse, SpotStatus } from '../../models/spot.model';
 import { NETWORK_ERROR_MESSAGE, isNetworkError } from '../../shared/network-error';
 import { LoadRetry } from '../../shared/components/load-retry/load-retry';
 import { Skeleton } from '../../shared/components/skeleton/skeleton';
+import { Icon } from '../../shared/components/icon/icon';
 
 function isHttpStatus(err: unknown, ...statuses: number[]): boolean {
   return err instanceof HttpErrorResponse && statuses.includes(err.status);
@@ -24,14 +25,14 @@ interface SpotStatusMeta {
 }
 
 const SPOT_STATUS_META: Record<SpotStatus, SpotStatusMeta> = {
-  Available: { label: 'Available', dotClass: 'bg-green-500', cardClass: 'bg-green-500' },
+  Available: { label: 'Available', dotClass: 'bg-line', cardClass: 'border border-control bg-card' },
   Reserved: { label: 'Reserved', dotClass: 'bg-accent', cardClass: 'bg-accent' },
-  Occupied: { label: 'Occupied', dotClass: 'bg-red-500', cardClass: 'bg-red-500' },
+  Occupied: { label: 'Occupied', dotClass: 'bg-asphalt', cardClass: 'bg-border' },
 };
 
 @Component({
   selector: 'app-manager-spots',
-  imports: [ManagerNav, NgTemplateOutlet, LoadRetry, RouterLink, Skeleton],
+  imports: [ManagerNav, NgTemplateOutlet, LoadRetry, RouterLink, Skeleton, Icon],
   templateUrl: './manager-spots.html',
   styleUrl: './manager-spots.css',
   host: { '(document:keydown.escape)': 'onEscape()' },
