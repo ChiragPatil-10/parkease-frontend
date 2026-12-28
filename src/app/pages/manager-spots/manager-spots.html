@@ -92,9 +92,9 @@
                 <button
                   type="button"
                   (click)="selectFloor(floor)"
-                  [class.bg-accent]="floor === selectedFloor()"
+                  [class.bg-ink]="floor === selectedFloor()"
                   [class.font-semibold]="floor === selectedFloor()"
-                  [class.text-ink]="floor === selectedFloor()"
+                  [class.text-white]="floor === selectedFloor()"
                   [class.text-muted]="floor !== selectedFloor()"
                 >
                   Floor {{ floor }}
@@ -115,7 +115,7 @@
         @if (floors().length > 0 && !spotsLoading() && filteredSpots().length > 0) {
           <div class="flex flex-wrap items-center gap-3">
             <span class="inline-flex items-center gap-2 text-sm text-ink">
-              <span class="h-4 w-4 rounded border border-control bg-line" aria-hidden="true"></span>
+              <span class="h-4 w-4 rounded border border-control bg-card" aria-hidden="true"></span>
               Available
             </span>
             <span class="inline-flex items-center gap-2 text-sm text-ink">
@@ -123,7 +123,7 @@
               Reserved
             </span>
             <span class="inline-flex items-center gap-2 text-sm text-ink">
-              <app-car class="h-6 w-4" />
+              <span class="flex h-5 w-6 items-center justify-center rounded bg-border text-muted" aria-hidden="true"><app-icon name="car" class="h-4 w-4" /></span>
               Occupied
             </span>
 
@@ -174,11 +174,11 @@
         <div data-spot-grid class="bay-row mt-6 grid-cols-4 sm:grid-cols-8">
           @for (spot of filteredSpots(); track spot.spotId) {
             <div class="bay" [title]="spot.spotNumber + ', ' + statusMeta[spot.status].label">
-              <div class="bay-pad relative text-ink" [class]="statusMeta[spot.status].cardClass">
+              <div class="bay-pad text-ink" [class]="statusMeta[spot.status].cardClass">
+                <span>{{ spot.spotNumber }}</span>
                 @if (spot.status === 'Occupied') {
-                  <app-car class="absolute inset-0" [seed]="spot.spotId" />
+                  <app-icon name="car" class="h-5 w-5 text-muted" />
                 }
-                <span [class]="spot.status === 'Occupied' ? 'relative rounded bg-line px-1.5 text-xs' : 'text-base'">{{ spot.spotNumber }}</span>
               </div>
             </div>
           }

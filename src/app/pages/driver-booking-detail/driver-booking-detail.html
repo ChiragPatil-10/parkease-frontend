@@ -80,7 +80,7 @@
             <h1
               #heading
               tabindex="-1"
-              class="rounded-t-2xl bg-accent px-6 py-7 font-display text-3xl leading-tight font-bold tracking-tight break-words text-ink focus:outline-none sm:px-8 sm:text-4xl"
+              class="border-b border-border px-6 py-6 font-display text-3xl leading-tight font-bold tracking-tight break-words text-ink focus:outline-none sm:px-8 sm:text-4xl"
             >
               @if (lookupsDone()) {
                 {{ title() }}
@@ -92,7 +92,7 @@
                 ></span>
               }
             </h1>
-            <dl class="grid grid-cols-2 gap-x-6 gap-y-6 border-t-2 border-dashed border-ink/40 px-6 py-7 sm:px-8 lg:grid-cols-3">
+            <dl class="grid grid-cols-2 gap-x-6 gap-y-6 px-6 py-7 sm:px-8 lg:grid-cols-3">
               @for (row of bookingRows(); track row.label) {
                 <div class="min-w-0">
                   <dt class="text-sm text-muted">{{ row.label }}</dt>
@@ -138,7 +138,7 @@
 
           @if (awaitingPayment()) {
             <section
-              class="mt-5 rounded-2xl border border-accent bg-accent-soft p-6"
+              class="mt-5 rounded-2xl border border-accent bg-card p-6"
               data-waiting-payment
             >
               <h2 class="font-display text-2xl font-bold tracking-tight text-ink">Waiting for payment</h2>

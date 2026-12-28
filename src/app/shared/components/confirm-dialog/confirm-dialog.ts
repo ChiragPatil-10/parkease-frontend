@@ -21,7 +21,7 @@ let nextId = 0;
         [attr.aria-labelledby]="titleId"
         [attr.aria-describedby]="bodyId"
         tabindex="-1"
-        class="w-full max-w-110 rounded-2xl border-t-8 border-accent bg-card p-7 shadow-2xl outline-none"
+        class="w-full max-w-110 rounded-2xl bg-card p-7 shadow-2xl outline-none"
       >
         <h2 [id]="titleId" class="font-display text-2xl font-bold tracking-tight text-ink">
           {{ title() }}
@@ -44,7 +44,7 @@ let nextId = 0;
             [class]="
               destructive()
                 ? 'bg-red-700 text-white hover:bg-red-800 focus-visible:outline-red-700'
-                : 'bg-accent text-ink hover:bg-accent-hover focus-visible:outline-ink'
+                : 'bg-ink text-white hover:bg-asphalt-light focus-visible:outline-ink'
             "
             class="btn transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
           >

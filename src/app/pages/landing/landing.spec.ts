@@ -7,11 +7,11 @@ describe('Landing', () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(Landing);
     fixture.detectChanges();
-    return { fixture, el: fixture.nativeElement as HTMLElement };
+    return fixture.nativeElement as HTMLElement;
   }
 
   it('links to log in, sign up and the manager application', () => {
-    const { el } = render();
+    const el = render();
     const hrefs = Array.from(el.querySelectorAll('a')).map((a) => a.getAttribute('href'));
     for (const href of ['/login', '/register', '/register-manager']) {
       expect(hrefs).toContain(href);
@@ -19,22 +19,13 @@ describe('Landing', () => {
     expect(el.querySelectorAll('h1').length).toBe(1);
   });
 
-  it('selects a free spot in the sample car park', () => {
-    const { fixture, el } = render();
-    const pressed = () =>
-      Array.from(el.querySelectorAll('[aria-pressed="true"]')).map((b) => b.textContent?.trim());
-    expect(pressed()).toEqual(['B4']);
-
-    el.querySelector<HTMLButtonElement>('button[aria-label="Spot C2, free"]')!.click();
-    fixture.detectChanges();
-
-    expect(pressed()).toEqual(['C2']);
-    expect(el.querySelector('[data-picked]')?.textContent).toContain('C2');
+  it('shows the city scene', () => {
+    expect(render().querySelector('app-city-scene')).not.toBeNull();
   });
 
-  it('offers no button for a taken spot', () => {
-    const { el } = render();
-    expect(el.querySelector('button[aria-label^="Spot A2"]')).toBeNull();
-    expect(el.querySelectorAll('app-car').length).toBe(10);
+  it('says in text which sample spots are free or taken', () => {
+    const plan = render().querySelector('[aria-label="Sample floor plan"]')!;
+    expect(plan.textContent).toContain('B5, chosen');
+    expect(plan.textContent).toContain('B1, taken');
   });
 });

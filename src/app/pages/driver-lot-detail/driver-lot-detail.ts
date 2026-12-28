@@ -15,7 +15,6 @@ import { formatPlate, vehicleName } from '../driver-my-vehicles/vehicle-format';
 import { formatCity } from '../../shared/city-format';
 import { LoadRetry } from '../../shared/components/load-retry/load-retry';
 import { Skeleton } from '../../shared/components/skeleton/skeleton';
-import { Car } from '../../shared/components/car/car';
 import { Icon } from '../../shared/components/icon/icon';
 
 interface VehicleTypeOption {
@@ -32,9 +31,9 @@ const VEHICLE_TYPE_OPTIONS: VehicleTypeOption[] = [
 const DEFAULT_VEHICLE_TYPE: VehicleType = 'FourWheeler';
 
 const SPOT_STATUS_CLASS: Record<SpotStatus, string> = {
-  Available: 'bg-line enabled:hover:bg-accent-soft',
-  Reserved: '',
-  Occupied: '',
+  Available: 'border border-control bg-card enabled:hover:border-ink enabled:hover:bg-surface',
+  Reserved: 'bg-border',
+  Occupied: 'bg-border',
 };
 
 const MIN_HOURS = 1;
@@ -83,7 +82,7 @@ export function formatStartTime(now: Date): string {
 
 @Component({
   selector: 'app-driver-lot-detail',
-  imports: [DriverNav, RouterLink, LoadRetry, Skeleton, Car, Icon],
+  imports: [DriverNav, RouterLink, LoadRetry, Skeleton, Icon],
   templateUrl: './driver-lot-detail.html',
   styleUrl: './driver-lot-detail.css',
 })

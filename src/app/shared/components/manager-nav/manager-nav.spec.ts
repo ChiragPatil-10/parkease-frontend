@@ -40,7 +40,7 @@ describe('ManagerNav', () => {
     expect(active?.classList.contains('font-semibold')).toBe(true);
     expect(active?.classList.contains('text-ink')).toBe(true);
     expect(inactive?.classList.contains('font-semibold')).toBe(false);
-    expect(inactive?.classList.contains('text-white/85')).toBe(true);
+    expect(inactive?.classList.contains('text-muted')).toBe(true);
   });
 
   it('puts Profile just before Log out and highlights it only on the profile tab', () => {

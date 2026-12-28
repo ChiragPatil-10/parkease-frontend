@@ -9,7 +9,7 @@
     <!-- STATE A - location granted: nearest lots, on a map and in a list -->
     <main class="grid flex-1 lg:grid-cols-[minmax(0,1fr)_460px]">
       <app-lot-map
-        class="h-[42vh] min-h-72 lg:sticky lg:top-0 lg:h-[calc(100vh-68px)]"
+        class="h-[42vh] min-h-72 lg:sticky lg:top-0 lg:h-[calc(100vh-69px)]"
         [lots]="nearbyOnMap()"
         [here]="here()"
         [radiusKm]="selectedRadius()"
@@ -34,9 +34,9 @@
             (click)="selectRadius(radius)"
             [attr.aria-pressed]="radius === selectedRadius()"
             class="flex-1"
-            [class.bg-accent]="radius === selectedRadius()"
+            [class.bg-ink]="radius === selectedRadius()"
             [class.font-semibold]="radius === selectedRadius()"
-            [class.text-ink]="radius === selectedRadius()"
+            [class.text-white]="radius === selectedRadius()"
             [class.hover:bg-surface]="radius !== selectedRadius()"
             [class.text-muted]="radius !== selectedRadius()"
           >
@@ -84,7 +84,7 @@
               class="card group flex items-center gap-4 p-4"
             >
               <div
-                class="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-asphalt text-white transition-colors group-hover:bg-accent group-hover:text-ink"
+                class="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-surface text-ink"
               >
                 <span class="font-display text-2xl leading-none font-bold">{{ lot.availableSpots }}</span>
                 <span class="mt-1 text-xs">free</span>
@@ -114,7 +114,7 @@
       <div class="page-head">
         <div class="page-wrap">
           <h1 class="font-display">Where do you want to park?</h1>
-          <div class="mt-6 flex max-w-xl items-center gap-2 rounded-2xl bg-card p-2">
+          <div class="mt-6 flex max-w-xl items-center gap-2 rounded-2xl border border-border bg-card p-2">
         <input
           #cityField
           type="text"
@@ -143,7 +143,7 @@
       @if (!bannerDismissed()) {
         <div
           data-location-banner
-          class="mb-6 flex items-center justify-between gap-6 rounded-2xl border border-accent bg-accent-soft px-6 py-5 max-sm:flex-col max-sm:gap-4"
+          class="mb-6 flex items-center justify-between gap-6 rounded-2xl border border-border bg-card px-6 py-5 max-sm:flex-col max-sm:gap-4"
         >
           <div>
             <p class="font-semibold text-ink">Enable location to see lots near you</p>
@@ -235,7 +235,7 @@
                 <div class="flex items-start justify-between gap-2">
                   <h2
                     class="text-lg font-bold"
-                    [class.text-ink]="lot.isOpen"
+                    [class.text-white]="lot.isOpen"
                     [class.text-muted]="!lot.isOpen"
                   >
                     {{ lot.name }}

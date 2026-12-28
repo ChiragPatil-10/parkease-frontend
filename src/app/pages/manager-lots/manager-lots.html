@@ -2,7 +2,7 @@
   <app-manager-nav activeTab="my-lots" />
 
   <main>
-    <div class="page-head page-head-action">
+    <div class="page-head">
       <div class="page-wrap flex flex-wrap items-end justify-between gap-5">
         <div class="min-w-0">
           <h1 class="font-display">My Lots</h1>
@@ -43,11 +43,6 @@
           <article
             class="card flex flex-wrap items-center justify-between gap-x-6 gap-y-4 p-4 sm:p-6"
           >
-            <span
-              class="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl font-display text-3xl font-bold before:content-['P']"
-              [class]="state === 'open' ? 'bg-accent text-ink' : 'bg-asphalt text-white'"
-              aria-hidden="true"
-            ></span>
             <div class="min-w-0 flex-1 basis-56 break-words">
               <h2 class="text-xl font-bold text-ink">{{ lot.name }}</h2>
               <p class="mt-1 text-sm text-muted">
@@ -61,8 +56,8 @@
               </p>
               @if ((state === 'open' || state === 'closed') && lot.totalSpots > 0) {
                 <div class="mt-3 flex max-w-sm items-center gap-3" data-availability>
-                  <span class="h-2.5 flex-1 overflow-hidden rounded-full bg-asphalt" aria-hidden="true">
-                    <span class="block h-full bg-accent" [style.width.%]="(100 * lot.availableSpots) / lot.totalSpots"></span>
+                  <span class="h-1.5 flex-1 overflow-hidden rounded-full bg-border" aria-hidden="true">
+                    <span class="block h-full bg-ink" [style.width.%]="(100 * lot.availableSpots) / lot.totalSpots"></span>
                   </span>
                   <span class="text-sm text-ink">{{ lot.availableSpots }} of {{ lot.totalSpots }} free</span>
                 </div>

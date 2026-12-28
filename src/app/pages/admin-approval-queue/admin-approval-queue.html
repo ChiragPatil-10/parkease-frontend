@@ -27,8 +27,8 @@
           [attr.tabindex]="subTab() === tab.id ? 0 : -1"
           (click)="selectSubTab(tab.id)"
           class="min-h-11 cursor-pointer rounded-md px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-          [class.bg-accent]="subTab() === tab.id"
-          [class.text-ink]="subTab() === tab.id"
+          [class.bg-ink]="subTab() === tab.id"
+          [class.text-white]="subTab() === tab.id"
           [class.text-muted]="subTab() !== tab.id"
         >
           {{ tab.label }}

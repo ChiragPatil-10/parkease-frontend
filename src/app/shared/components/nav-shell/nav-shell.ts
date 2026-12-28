@@ -14,12 +14,12 @@ let nextId = 0;
   host: { class: 'block' },
   template: `
     <header
-      class="flex items-center justify-between gap-4 bg-asphalt px-4 py-3 text-white max-lg:flex-wrap sm:px-8"
+      class="flex items-center justify-between gap-4 border-b border-border bg-card px-4 py-3 text-ink max-lg:flex-wrap sm:px-8"
       (keydown.escape)="onEscape()"
     >
       <span class="flex items-center gap-2.5 font-display text-xl font-bold">
         <span
-          class="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-xl text-ink before:content-['P']"
+          class="flex h-9 w-9 items-center justify-center rounded-lg bg-ink text-xl text-white before:content-['P']"
           aria-hidden="true"
         ></span>
         ParkEase</span
@@ -29,7 +29,7 @@ let nextId = 0;
         #menuButton
         type="button"
         aria-label="Menu"
-        class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-white/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:hidden"
+        class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink lg:hidden"
         [attr.aria-expanded]="open()"
         [attr.aria-controls]="menuId"
         (click)="toggle()"

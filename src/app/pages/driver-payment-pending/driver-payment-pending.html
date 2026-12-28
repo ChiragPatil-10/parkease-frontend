@@ -1,21 +1,9 @@
-<main class="flex min-h-screen items-center justify-center bg-asphalt bg-cover bg-center px-4 py-8" style="background-image: linear-gradient(rgb(43 45 49 / 0.55), rgb(43 45 49 / 0.55)), url('/art/car-park.svg')">
+<main class="flex min-h-screen items-center justify-center bg-surface px-4 py-8">
   <div class="ticket w-full max-w-120 text-center">
-    <div class="overflow-hidden rounded-t-2xl bg-accent" aria-hidden="true">
-      <svg aria-hidden="true" viewBox="0 0 480 170" class="block w-full">
-        <rect y="138" width="480" height="32" fill="var(--color-asphalt)" />
-        <path d="M0 154H480" stroke="var(--color-line)" stroke-width="3" stroke-dasharray="22 16" />
-        <g class="gate-arm" [class.gate-open]="state() === 'confirmed'">
-          <rect x="100" y="77" width="290" height="16" rx="8" fill="#fff" />
-          <path d="M150 77h30v16h-30zM214 77h30v16h-30zM278 77h30v16h-30zM342 77h30v16h-30z" fill="#b8402f" />
-        </g>
-        <rect x="78" y="62" width="46" height="80" rx="7" fill="var(--color-ink)" />
-        <circle cx="101" cy="85" r="9" [attr.fill]="state() === 'confirmed' ? '#4ade80' : state() === 'cancelled' ? '#f87171' : 'var(--color-accent)'" />
-      </svg>
-    </div>
-    <div class="border-t-2 border-dashed border-ink/40 p-8 max-sm:p-6">
+    <div class="p-8 max-sm:p-6">
     @if (state() === 'pending' || state() === 'loading') {
       <svg
-        class="spinner mx-auto h-14 w-14 text-accent"
+        class="spinner mx-auto h-12 w-12 text-ink"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -27,7 +15,7 @@
       </svg>
     } @else if (state() === 'confirmed') {
       <svg
-        class="mx-auto h-14 w-14 rounded-full bg-accent p-3.5 text-ink"
+        class="mx-auto h-14 w-14 rounded-full bg-green-700 p-3.5 text-white"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"

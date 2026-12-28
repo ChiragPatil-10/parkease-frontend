@@ -13,12 +13,3 @@
     animation: none;
   }
 }
-
-/* The barrier opens when the payment is confirmed. */
-.gate-arm {
-  transform-origin: 101px 85px;
-  transition: transform 1.2s cubic-bezier(0.3, 0.9, 0.4, 1);
-}
-.gate-open {
-  transform: rotate(-24deg);
-}

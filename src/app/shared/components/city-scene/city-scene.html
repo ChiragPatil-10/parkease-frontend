@@ -1,0 +1,30 @@
+@if (mode() === 'still') {
+  <app-lot-scene class="absolute inset-0" />
+}
+<canvas #canvas class="absolute inset-0 h-full w-full" [class.hidden]="mode() === 'still'" aria-hidden="true"></canvas>
+<div [class.hidden]="mode() !== '3d'" aria-hidden="true">
+  @for (slot of labelSlots; track slot) {
+    <span
+      #label
+      hidden
+      class="pointer-events-none absolute top-0 left-0 rounded-md px-3 py-1.5 font-mono text-sm font-medium whitespace-nowrap"
+    ></span>
+  }
+</div>
+<div #veil class="pointer-events-none absolute inset-0 bg-border opacity-0" aria-hidden="true"></div>
+@if (mode() === '3d') {
+  <p class="sr-only">
+    Animation: parking prices in a city, a car that follows the route, and the same car parked in its
+    reserved spot.
+  </p>
+  <button
+    type="button"
+    class="absolute right-4 bottom-4 flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg bg-ink text-white hover:bg-asphalt-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+    [attr.aria-label]="paused() ? 'Play animation' : 'Pause animation'"
+    (click)="paused.set(!paused())"
+  >
+    <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor" aria-hidden="true">
+      <path [attr.d]="paused() ? 'M8 5v14l11-7z' : 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z'" />
+    </svg>
+  </button>
+}

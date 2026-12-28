@@ -3,34 +3,34 @@
     <a
       [routerLink]="item.route"
       [queryParams]="item.queryParams"
-      class="flex min-h-11 items-center gap-2 rounded-lg px-3.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-      [class.bg-accent]="item.tab === activeTab()"
+      class="flex min-h-11 items-center gap-2 rounded-lg px-3.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+      [class.bg-surface]="item.tab === activeTab()"
       [class.font-semibold]="item.tab === activeTab()"
       [class.text-ink]="item.tab === activeTab()"
-      [class.hover:bg-white/10]="!(item.tab === activeTab())"
-      [class.text-white/85]="!(item.tab === activeTab())"
+      [class.hover:bg-surface]="!(item.tab === activeTab())"
+      [class.text-muted]="!(item.tab === activeTab())"
     >
       <app-icon [name]="item.icon" class="h-5 w-5" />
       {{ item.label }}
     </a>
   }
-  <span class="mx-2 h-6 w-px bg-white/25 max-lg:my-2 max-lg:h-px max-lg:w-auto" aria-hidden="true"></span>
+  <span class="mx-2 h-6 w-px bg-border max-lg:my-2 max-lg:h-px max-lg:w-auto" aria-hidden="true"></span>
   <a
     routerLink="/profile"
     data-profile
-    class="flex min-h-11 items-center gap-2 rounded-lg px-3.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-    [class.bg-accent]="activeTab() === 'profile'"
+    class="flex min-h-11 items-center gap-2 rounded-lg px-3.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+    [class.bg-surface]="activeTab() === 'profile'"
     [class.font-semibold]="activeTab() === 'profile'"
     [class.text-ink]="activeTab() === 'profile'"
-    [class.hover:bg-white/10]="!(activeTab() === 'profile')"
-    [class.text-white/85]="!(activeTab() === 'profile')"
+    [class.hover:bg-surface]="!(activeTab() === 'profile')"
+    [class.text-muted]="!(activeTab() === 'profile')"
   >
     <app-icon name="user" class="h-5 w-5" />
     Profile
   </a>
   <button
     type="button"
-    class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3.5 text-white/85 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+    class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3.5 text-muted transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
     (click)="logOut()"
   >
     <app-icon name="logout" class="h-5 w-5" />

@@ -1,4 +1,4 @@
-<div class="flex min-h-screen flex-col items-center justify-center bg-asphalt bg-cover bg-center px-4 py-8" style="background-image: linear-gradient(rgb(43 45 49 / 0.55), rgb(43 45 49 / 0.55)), url('/art/car-park.svg')">
+<div class="flex min-h-screen flex-col items-center justify-center bg-surface px-4 py-8">
   <div class="w-full max-w-120">
     @switch (view()) {
       @case ('loading') {
@@ -55,21 +55,21 @@
       @case ('ready') {
         <a
           [routerLink]="['/lots', lotId()]"
-          class="mb-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-card px-4 text-sm font-semibold text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          class="mb-3 inline-flex min-h-11 items-center gap-2 rounded-xl text-sm font-semibold text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           <app-icon name="back" class="h-4 w-4" />
           Back to spot picker
         </a>
 
         <main class="ticket">
-          <div class="rounded-t-2xl bg-accent px-6 py-6 text-ink sm:px-8">
+          <div class="px-6 py-6 text-ink sm:px-8">
           <h1 class="text-3xl font-bold tracking-tight">Review your booking</h1>
-          <p class="mt-1 text-base">
+          <p class="mt-1 text-base text-muted">
             Confirm the details below, then complete payment to hold your spot.
           </p>
 
           </div>
-          <div class="border-t-2 border-dashed border-ink/40 px-6 pt-3 pb-8 sm:px-8">
+          <div class="border-t border-border px-6 pt-3 pb-8 sm:px-8">
           <dl>
             @for (detail of details(); track detail.label) {
               <div class="flex items-baseline justify-between gap-4 border-b border-border py-3">

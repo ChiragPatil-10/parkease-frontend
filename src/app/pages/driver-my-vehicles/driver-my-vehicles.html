@@ -2,10 +2,10 @@
   <app-driver-nav activeTab="my-vehicles" />
 
   <main>
-    <div class="page-head page-head-action">
+    <div class="page-head">
       <div class="page-wrap">
         @if (returnTo) {
-      <a [routerLink]="returnTo" class="mb-3 inline-flex min-h-11 items-center text-sm font-semibold text-white underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-white">
+      <a [routerLink]="returnTo" class="mb-3 inline-flex min-h-11 items-center text-sm font-semibold text-muted underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ink">
         ← Back to lot
       </a>
     }
@@ -64,7 +64,7 @@
         @for (vehicle of vehicles(); track vehicle.vehicleId) {
           <li class="card flex flex-col items-start gap-4 p-5">
             <div class="flex w-full items-center justify-between gap-3">
-              <span class="plate"><span>{{ formatPlate(vehicle.plateNumber) }}</span></span>
+              <span class="plate">{{ formatPlate(vehicle.plateNumber) }}</span>
               <app-icon [name]="vehicle.vehicleType === 'TwoWheeler' ? 'bike' : 'car'" class="h-10 w-10 text-muted" />
             </div>
             <div class="min-w-0 flex-1 break-words">
